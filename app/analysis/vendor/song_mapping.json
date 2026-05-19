@@ -1,0 +1,1808 @@
+{
+    "SN_0001": {
+        "title": "0+0",
+        "artist": "íë¡ë¡",
+        "file_name": "0+0.npz",
+        "feature_path": "./vocal_features/0+0.npz"
+    },
+    "SN_0002": {
+        "title": "1ìë¶í° 6ìê¹ì§",
+        "artist": "ì¤ì¢ì ",
+        "file_name": "1ìë¶í° 6ìê¹ì§.npz",
+        "feature_path": "./vocal_features/1ìë¶í° 6ìê¹ì§.npz"
+    },
+    "SN_0003": {
+        "title": "365ì¼",
+        "artist": "ì´ì°½ì­",
+        "file_name": "365ì¼.npz",
+        "feature_path": "./vocal_features/365ì¼.npz"
+    },
+    "SN_0004": {
+        "title": "ALWAYS(íìì íì OST)",
+        "artist": "ì¤ë¯¸ë",
+        "file_name": "Always.npz",
+        "feature_path": "./vocal_features/Always.npz"
+    },
+    "SN_0005": {
+        "title": "BOOM BOOM DAY",
+        "artist": "Kai",
+        "file_name": "BOOM BOOM DAY.npz",
+        "feature_path": "./vocal_features/BOOM BOOM DAY.npz"
+    },
+    "SN_0006": {
+        "title": "Bad_Habits",
+        "artist": "Ed Sheeran(ìë ìë°)",
+        "file_name": "Bad_Habits.npz",
+        "feature_path": "./vocal_features/Bad_Habits.npz"
+    },
+    "SN_0007": {
+        "title": "Drowning",
+        "artist": "WOODZ(ì°ì¦)",
+        "file_name": "Drowning.npz",
+        "feature_path": "./vocal_features/Drowning.npz"
+    },
+    "SN_0008": {
+        "title": "Fading Light",
+        "artist": "LEOON(ë ì¨)",
+        "file_name": "Fading Light.npz",
+        "feature_path": "./vocal_features/Fading Light.npz"
+    },
+    "SN_0009": {
+        "title": "Fine",
+        "artist": "íì°",
+        "file_name": "Fine.npz",
+        "feature_path": "./vocal_features/Fine.npz"
+    },
+    "SN_0010": {
+        "title": "Good Goodbye",
+        "artist": "HWASA(íì¬)",
+        "file_name": "Good Goodbye.npz",
+        "feature_path": "./vocal_features/Good Goodbye.npz"
+    },
+    "SN_0011": {
+        "title": "Heaven",
+        "artist": "ê¹íì±",
+        "file_name": "Heaven.npz",
+        "feature_path": "./vocal_features/Heaven.npz"
+    },
+    "SN_0012": {
+        "title": "Hello",
+        "artist": "íê°",
+        "file_name": "Hello.npz",
+        "feature_path": "./vocal_features/Hello.npz"
+    },
+    "SN_0013": {
+        "title": "I Believe(ì½ê¸°ì ì¸ ê·¸ë OST)",
+        "artist": "ì ì¹í",
+        "file_name": "I Believe.npz",
+        "feature_path": "./vocal_features/I Believe.npz"
+    },
+    "SN_0014": {
+        "title": "I Miss You",
+        "artist": "ìì ",
+        "file_name": "I Miss You.npz",
+        "feature_path": "./vocal_features/I Miss You.npz"
+    },
+    "SN_0015": {
+        "title": "I",
+        "artist": "íì°",
+        "file_name": "I.npz",
+        "feature_path": "./vocal_features/I.npz"
+    },
+    "SN_0016": {
+        "title": "Love Affair",
+        "artist": "ìì°½ì ",
+        "file_name": "Love Affair.npz",
+        "feature_path": "./vocal_features/Love Affair.npz"
+    },
+    "SN_0017": {
+        "title": "Love Poem",
+        "artist": "IU(ìì´ì )",
+        "file_name": "Love Poem.npz",
+        "feature_path": "./vocal_features/Love Poem.npz"
+    },
+    "SN_0018": {
+        "title": "Monologue",
+        "artist": "Tei(íì´)",
+        "file_name": "Monologue.npz",
+        "feature_path": "./vocal_features/Monologue.npz"
+    },
+    "SN_0019": {
+        "title": "My Destiny(ë³ìì ì¨ ê·¸ë OST)",
+        "artist": "ë¦°",
+        "file_name": "My Destiny.npz",
+        "feature_path": "./vocal_features/My Destiny.npz"
+    },
+    "SN_0020": {
+        "title": "My Love",
+        "artist": "ì´ì¹ì² ",
+        "file_name": "My Love.npz",
+        "feature_path": "./vocal_features/My Love.npz"
+    },
+    "SN_0021": {
+        "title": "My Way(ëê½ OST)",
+        "artist": "ì´ì",
+        "file_name": "My Way.npz",
+        "feature_path": "./vocal_features/My Way.npz"
+    },
+    "SN_0022": {
+        "title": "Never Ending Stroy",
+        "artist": "IU(ìì´ì )",
+        "file_name": "Never Ending Stroy.npz",
+        "feature_path": "./vocal_features/Never Ending Stroy.npz"
+    },
+    "SN_0023": {
+        "title": "No Make Up(ë¸ë©ì´í¬ì)",
+        "artist": "Zion.T(ìì´ì¸í°)",
+        "file_name": "No Make Up.npz",
+        "feature_path": "./vocal_features/No Make Up.npz"
+    },
+    "SN_0024": {
+        "title": "One Love",
+        "artist": "M.C the MAX(ì ì¨ëë§¥ì¤)",
+        "file_name": "One Love.npz",
+        "feature_path": "./vocal_features/One Love.npz"
+    },
+    "SN_0025": {
+        "title": "Rain Drop",
+        "artist": "IU(ìì´ì )",
+        "file_name": "Rain Drop.npz",
+        "feature_path": "./vocal_features/Rain Drop.npz"
+    },
+    "SN_0026": {
+        "title": "Rose",
+        "artist": "ì´íì´",
+        "file_name": "Rose.npz",
+        "feature_path": "./vocal_features/Rose.npz"
+    },
+    "SN_0027": {
+        "title": "Starlight",
+        "artist": "íì¼",
+        "file_name": "Starlight.npz",
+        "feature_path": "./vocal_features/Starlight.npz"
+    },
+    "SN_0028": {
+        "title": "Tears",
+        "artist": "ìì°¬í",
+        "file_name": "Tears.npz",
+        "feature_path": "./vocal_features/Tears.npz"
+    },
+    "SN_0029": {
+        "title": "U&I",
+        "artist": "ìì¼ë¦¬",
+        "file_name": "U&I.npz",
+        "feature_path": "./vocal_features/U&I.npz"
+    },
+    "SN_0030": {
+        "title": "You are My Everything(íìì íì OST)",
+        "artist": "ê±°ë¯¸",
+        "file_name": "You are My Everything.npz",
+        "feature_path": "./vocal_features/You are My Everything.npz"
+    },
+    "SN_0031": {
+        "title": "evergreen",
+        "artist": "dasloe(ë°ì¬ë¡)",
+        "file_name": "evergreen.npz",
+        "feature_path": "./vocal_features/evergreen.npz"
+    },
+    "SN_0032": {
+        "title": "pet",
+        "artist": "10CM",
+        "file_name": "pet.npz",
+        "feature_path": "./vocal_features/pet.npz"
+    },
+    "SN_0033": {
+        "title": "way back home",
+        "artist": "SHAUN(ì)",
+        "file_name": "way back home.npz",
+        "feature_path": "./vocal_features/way back home.npz"
+    },
+    "SN_0034": {
+        "title": "yours",
+        "artist": "ë°ì´ë¨¼ì¤ ì´ì´",
+        "file_name": "yours.npz",
+        "feature_path": "./vocal_features/yours.npz"
+    },
+    "SN_0035": {
+        "title": "ê°ê¹ì´ ë¯ ë¨¼ ê·¸ëì¬",
+        "artist": "ì¹´ëê°ë ",
+        "file_name": "ê°ê¹ì´ ë¯ ë¨¼ ê·¸ëì¬.npz",
+        "feature_path": "./vocal_features/ê°ê¹ì´ ë¯ ë¨¼ ê·¸ëì¬.npz"
+    },
+    "SN_0036": {
+        "title": "ê°ìê° ë ì´ì ",
+        "artist": "ì ì©ì¬(2F)",
+        "file_name": "ê°ìê° ë ì´ì .npz",
+        "feature_path": "./vocal_features/ê°ìê° ë ì´ì .npz"
+    },
+    "SN_0037": {
+        "title": "ê°ì´ì´ ë´ë¤",
+        "artist": "K.will(ì¼ì´ì)",
+        "file_name": "ê°ì´ì´ ë´ë¤.npz",
+        "feature_path": "./vocal_features/ê°ì´ì´ ë´ë¤.npz"
+    },
+    "SN_0038": {
+        "title": "ê°ì ìë¶",
+        "artist": "ë¨¼ë°ì´í¤ì¦",
+        "file_name": "ê°ì ìë¶.npz",
+        "feature_path": "./vocal_features/ê°ì ìë¶.npz"
+    },
+    "SN_0039": {
+        "title": "ê°ì íë ë´",
+        "artist": "ë°ì´ë¸",
+        "file_name": "ê°ì íë ë´.npz",
+        "feature_path": "./vocal_features/ê°ì íë ë´.npz"
+    },
+    "SN_0040": {
+        "title": "ê°ì§ ì ìë ë",
+        "artist": "ë±í¬",
+        "file_name": "ê°ì§ ì ìë ë.npz",
+        "feature_path": "./vocal_features/ê°ì§ ì ìë ë.npz"
+    },
+    "SN_0041": {
+        "title": "ê°ì ìê° ìì ë",
+        "artist": "ëì¼",
+        "file_name": "ê°ì ìê° ìì ë.npz",
+        "feature_path": "./vocal_features/ê°ì ìê° ìì ë.npz"
+    },
+    "SN_0042": {
+        "title": "ê±°ë¦¬ìì",
+        "artist": "ì±ìê²½",
+        "file_name": "ê±°ë¦¬ìì.npz",
+        "feature_path": "./vocal_features/ê±°ë¦¬ìì.npz"
+    },
+    "SN_0043": {
+        "title": "ê±±ì ë§ìì ê·¸ë",
+        "artist": "ì´ì ",
+        "file_name": "ê±±ì ë§ìì ê·¸ë.npz",
+        "feature_path": "./vocal_features/ê±±ì ë§ìì ê·¸ë.npz"
+    },
+    "SN_0044": {
+        "title": "ê²°í¼ê¹ì§ ìê°íì´",
+        "artist": "íì±",
+        "file_name": "ê²°í¼ê¹ì§ ìê°íì´.npz",
+        "feature_path": "./vocal_features/ê²°í¼ê¹ì§ ìê°íì´.npz"
+    },
+    "SN_0045": {
+        "title": "ê³ ë°±",
+        "artist": "ìë¤ì¼",
+        "file_name": "ê³ ë°±.npz",
+        "feature_path": "./vocal_features/ê³ ë°±.npz"
+    },
+    "SN_0046": {
+        "title": "ê³°ì¸í(Feat.í´ê¸)",
+        "artist": "ë¦°",
+        "file_name": "ê³°ì¸í.npz",
+        "feature_path": "./vocal_features/ê³°ì¸í.npz"
+    },
+    "SN_0047": {
+        "title": "ê³¼ì ê³¡(êµìë ì£ì¡í©ëë¤)",
+        "artist": "ì´ë¬´ì§",
+        "file_name": "ê³¼ì ê³¡.npz",
+        "feature_path": "./vocal_features/ê³¼ì ê³¡.npz"
+    },
+    "SN_0048": {
+        "title": "ê´íë¬¸ìì",
+        "artist": "ê·í",
+        "file_name": "ê´íë¬¸ìì.npz",
+        "feature_path": "./vocal_features/ê´íë¬¸ìì.npz"
+    },
+    "SN_0049": {
+        "title": "êµ¬ë¥´ë¯¸ ê·¸ë¦° ë¬ë¹(êµ¬ë¥´ë¯¸ ê·¸ë¦° ë¬ë¹ OST)",
+        "artist": "ê±°ë¯¸",
+        "file_name": "êµ¬ë¥´ë¯¸ ê·¸ë¦° ë¬ë¹.npz",
+        "feature_path": "./vocal_features/êµ¬ë¥´ë¯¸ ê·¸ë¦° ë¬ë¹.npz"
+    },
+    "SN_0050": {
+        "title": "ê·ë¡",
+        "artist": "ëì¼",
+        "file_name": "ê·ë¡.npz",
+        "feature_path": "./vocal_features/ê·ë¡.npz"
+    },
+    "SN_0051": {
+        "title": "ê·¸ ë¨ì(ìí¬ë¦¿ ê°ë  OST)",
+        "artist": "ììê´",
+        "file_name": "ê·¸ ë¨ì.npz",
+        "feature_path": "./vocal_features/ê·¸ ë¨ì.npz"
+    },
+    "SN_0052": {
+        "title": "ê·¸ ì¬ë",
+        "artist": "ì´ì¹ì² ",
+        "file_name": "ê·¸ ì¬ë.npz",
+        "feature_path": "./vocal_features/ê·¸ ì¬ë.npz"
+    },
+    "SN_0053": {
+        "title": "ê·¸ ì¬ëì ìëì",
+        "artist": "ìì°½ì ",
+        "file_name": "ê·¸ ì¬ëì ìëì.npz",
+        "feature_path": "./vocal_features/ê·¸ ì¬ëì ìëì.npz"
+    },
+    "SN_0054": {
+        "title": "ê·¸ ì¬ì(ìí¬ë¦¿ ê°ë  OST)",
+        "artist": "ë°±ì§ì",
+        "file_name": "ê·¸ ì¬ì.npz",
+        "feature_path": "./vocal_features/ê·¸ ì¬ì.npz"
+    },
+    "SN_0055": {
+        "title": "ê·¸ë ì²ë¼",
+        "artist": "ì¥ëì² ",
+        "file_name": "ê·¸ë ì²ë¼.npz",
+        "feature_path": "./vocal_features/ê·¸ë ì²ë¼.npz"
+    },
+    "SN_0056": {
+        "title": "ê·¸ë ìì ëì ì¸ìì´ ëì´",
+        "artist": "ì¹´ëê°ë ",
+        "file_name": "ê·¸ë ìì ëì ì¸ìì´ ëì´.npz",
+        "feature_path": "./vocal_features/ê·¸ë ìì ëì ì¸ìì´ ëì´.npz"
+    },
+    "SN_0057": {
+        "title": "ê·¸ëê° ë´ ìì ë°íë¤",
+        "artist": "ììí¬(ê¸°í)",
+        "file_name": "ê·¸ëê° ë´ ìì ë°íë¤.npz",
+        "feature_path": "./vocal_features/ê·¸ëê° ë´ ìì ë°íë¤.npz"
+    },
+    "SN_0058": {
+        "title": "ê·¸ëë¼ë ì¬ì¹",
+        "artist": "íëê·¼",
+        "file_name": "ê·¸ëë¼ë ì¬ì¹.npz",
+        "feature_path": "./vocal_features/ê·¸ëë¼ë ì¬ì¹.npz"
+    },
+    "SN_0059": {
+        "title": "ê·¸ëë¼ë ì(í¸íë¸ë£¨ë OST)",
+        "artist": "íì°",
+        "file_name": "ê·¸ëë¼ë ì.npz",
+        "feature_path": "./vocal_features/ê·¸ëë¼ë ì.npz"
+    },
+    "SN_0060": {
+        "title": "ê·¸ëë¥¼ ì¬ëíë 10ê°ì§ ì´ì ",
+        "artist": "ì´ìí",
+        "file_name": "ê·¸ëë¥¼ ì¬ëíë 10ê°ì§ ì´ì .npz",
+        "feature_path": "./vocal_features/ê·¸ëë¥¼ ì¬ëíë 10ê°ì§ ì´ì .npz"
+    },
+    "SN_0061": {
+        "title": "ê·¸ë ê·¸ ìì¸(ì´íì í´ë¼ì° OST)",
+        "artist": "ê¹í",
+        "file_name": "ê·¸ë ê·¸ ìì¸.npz",
+        "feature_path": "./vocal_features/ê·¸ë ê·¸ ìì¸.npz"
+    },
+    "SN_0062": {
+        "title": "ê·¸ë ê¸°ìµë¤",
+        "artist": "ê¹ë£¨ì´",
+        "file_name": "ê·¸ë ê¸°ìµë¤.npz",
+        "feature_path": "./vocal_features/ê·¸ë ê¸°ìµë¤.npz"
+    },
+    "SN_0063": {
+        "title": "ê·¸ë° ì¬ë ë ììµëë¤(ì¬íë³´ë¤ ë ì¬íì´ì¼ê¸° OST)",
+        "artist": "ì´ì¹ì² ",
+        "file_name": "ê·¸ë° ì¬ë ë ììµëë¤.npz",
+        "feature_path": "./vocal_features/ê·¸ë° ì¬ë ë ììµëë¤.npz"
+    },
+    "SN_0064": {
+        "title": "ê·¸ë¦¬ìíë¤",
+        "artist": "ë¹í¬ë¹",
+        "file_name": "ê·¸ë¦¬ìíë¤.npz",
+        "feature_path": "./vocal_features/ê·¸ë¦¬ìíë¤.npz"
+    },
+    "SN_0065": {
+        "title": "ê·¸ë¦½ê³  ê·¸ë¦½ê³  ê·¸ë¦½ë¤",
+        "artist": "K.will(ì¼ì´ì)",
+        "file_name": "ê·¸ë¦½ê³  ê·¸ë¦½ê³  ê·¸ë¦½ë¤.npz",
+        "feature_path": "./vocal_features/ê·¸ë¦½ê³  ê·¸ë¦½ê³  ê·¸ë¦½ë¤.npz"
+    },
+    "SN_0066": {
+        "title": "ê¸ì§ë ì¬ë",
+        "artist": "ê¹ê²½í¸",
+        "file_name": "ê¸ì§ë ì¬ë.npz",
+        "feature_path": "./vocal_features/ê¸ì§ë ì¬ë.npz"
+    },
+    "SN_0067": {
+        "title": "ê¸°ë¤ë¦¬ë ì´ì ",
+        "artist": "ìì°½ì ",
+        "file_name": "ê¸°ë¤ë¦¬ë ì´ì .npz",
+        "feature_path": "./vocal_features/ê¸°ë¤ë¦¬ë ì´ì .npz"
+    },
+    "SN_0068": {
+        "title": "ê¸°ë¤ë¦¬ë¤",
+        "artist": "ì¤í",
+        "file_name": "ê¸°ë¤ë¦¬ë¤.npz",
+        "feature_path": "./vocal_features/ê¸°ë¤ë¦¬ë¤.npz"
+    },
+    "SN_0069": {
+        "title": "ê¸°ìµìì¤",
+        "artist": "ê±°ë¯¸",
+        "file_name": "ê¸°ìµìì¤.npz",
+        "feature_path": "./vocal_features/ê¸°ìµìì¤.npz"
+    },
+    "SN_0070": {
+        "title": "ê¸°ìµì ê±·ë ìê°",
+        "artist": "ë¬",
+        "file_name": "ê¸°ìµì ê±·ë ìê°.npz",
+        "feature_path": "./vocal_features/ê¸°ìµì ê±·ë ìê°.npz"
+    },
+    "SN_0071": {
+        "title": "ê¸°ìµí´ì¤ì ë´ ëª¨ë  ë ê³¼ ê·¸ëë¥¼(í¸ë¸ ë¸ë£¨ë OST)",
+        "artist": "ê±°ë¯¸",
+        "file_name": "ê¸°ìµí´ì¤ì ë´ ëª¨ë  ë ê³¼ ê·¸ëë¥¼.npz",
+        "feature_path": "./vocal_features/ê¸°ìµí´ì¤ì ë´ ëª¨ë  ë ê³¼ ê·¸ëë¥¼.npz"
+    },
+    "SN_0072": {
+        "title": "ê¹ì ë°¤ì ìì ê³¡",
+        "artist": "Black Hole(ë¸ëí)",
+        "file_name": "ê¹ì ë°¤ì ìì ê³¡.npz",
+        "feature_path": "./vocal_features/ê¹ì ë°¤ì ìì ê³¡.npz"
+    },
+    "SN_0073": {
+        "title": "ê½",
+        "artist": "ì§ì",
+        "file_name": "ê½.npz",
+        "feature_path": "./vocal_features/ê½.npz"
+    },
+    "SN_0074": {
+        "title": "ê½ì¡ì´ê°",
+        "artist": "ë²ì¤ì»¤ ë²ì¤ì»¤",
+        "file_name": "ê½ì¡ì´ê°.npz",
+        "feature_path": "./vocal_features/ê½ì¡ì´ê°.npz"
+    },
+    "SN_0075": {
+        "title": "ê½ì´ í¼ê³  ì§ë¯ì´",
+        "artist": "ì¡°ì¹ì°",
+        "file_name": "ê½ì´ í¼ê³  ì§ë¯ì´.npz",
+        "feature_path": "./vocal_features/ê½ì´ í¼ê³  ì§ë¯ì´.npz"
+    },
+    "SN_0076": {
+        "title": "ê½ì´ íë¤",
+        "artist": "K.will(ì¼ì´ì)",
+        "file_name": "ê½ì´ íë¤.npz",
+        "feature_path": "./vocal_features/ê½ì´ íë¤.npz"
+    },
+    "SN_0077": {
+        "title": "ê¿ì",
+        "artist": "ë°ì í",
+        "file_name": "ê¿ì.npz",
+        "feature_path": "./vocal_features/ê¿ì.npz"
+    },
+    "SN_0078": {
+        "title": "ëì¬ë",
+        "artist": "ê¹ë²ì",
+        "file_name": "ëì¬ë.npz",
+        "feature_path": "./vocal_features/ëì¬ë.npz"
+    },
+    "SN_0079": {
+        "title": "ëìë ì¬ë",
+        "artist": "ì°ë¯¼ì",
+        "file_name": "ëìë ì¬ë.npz",
+        "feature_path": "./vocal_features/ëìë ì¬ë.npz"
+    },
+    "SN_0080": {
+        "title": "ëë ë°ë§ë¶",
+        "artist": "í©ê°ë",
+        "file_name": "ëë ë°ë§ë¶.npz",
+        "feature_path": "./vocal_features/ëë ë°ë§ë¶.npz"
+    },
+    "SN_0081": {
+        "title": "ëë í¸ë¡í¸ê° ì«ì´ì",
+        "artist": "ìì°½ì ",
+        "file_name": "ëë í¸ë¡í¸ê° ì«ì´ì.npz",
+        "feature_path": "./vocal_features/ëë í¸ë¡í¸ê° ì«ì´ì.npz"
+    },
+    "SN_0082": {
+        "title": "ëë ê°ì´ ê±¸ìë",
+        "artist": "ì ì¬",
+        "file_name": "ëë ê°ì´ ê±¸ìë.npz",
+        "feature_path": "./vocal_features/ëë ê°ì´ ê±¸ìë.npz"
+    },
+    "SN_0083": {
+        "title": "ëë¥¼ ì¬ëíë ì¬ëì",
+        "artist": "íê°",
+        "file_name": "ëë¥¼ ì¬ëíë ì¬ëì.npz",
+        "feature_path": "./vocal_features/ëë¥¼ ì¬ëíë ì¬ëì.npz"
+    },
+    "SN_0084": {
+        "title": "ëë¥¼ ìì§ ë§ìì(ìµê³ ì ì¬ë OST)",
+        "artist": "íê°",
+        "file_name": "ëë¥¼ ìì§ ë§ìì.npz",
+        "feature_path": "./vocal_features/ëë¥¼ ìì§ ë§ìì.npz"
+    },
+    "SN_0085": {
+        "title": "ëë¬´",
+        "artist": "ì¹´ëê°ë ",
+        "file_name": "ëë¬´.npz",
+        "feature_path": "./vocal_features/ëë¬´.npz"
+    },
+    "SN_0086": {
+        "title": "ëì±ì ê°ë©´",
+        "artist": "ì¬ìê²½",
+        "file_name": "ëì±ì ê°ë©´.npz",
+        "feature_path": "./vocal_features/ëì±ì ê°ë©´.npz"
+    },
+    "SN_0087": {
+        "title": "ëìê² ê·¸ëë§ì´",
+        "artist": "ì´ìì¤",
+        "file_name": "ëìê² ê·¸ëë§ì´.npz",
+        "feature_path": "./vocal_features/ëìê² ê·¸ëë§ì´.npz"
+    },
+    "SN_0088": {
+        "title": "ëìì¼ë©´",
+        "artist": "ëì¤ê¶",
+        "file_name": "ëìì¼ë©´.npz",
+        "feature_path": "./vocal_features/ëìì¼ë©´.npz"
+    },
+    "SN_0089": {
+        "title": "ëì Xìê²",
+        "artist": "ê²½ì",
+        "file_name": "ëì Xìê².npz",
+        "feature_path": "./vocal_features/ëì Xìê².npz"
+    },
+    "SN_0090": {
+        "title": "ëì íë£¨",
+        "artist": "ë°ì í",
+        "file_name": "ëì íë£¨.npz",
+        "feature_path": "./vocal_features/ëì íë£¨.npz"
+    },
+    "SN_0091": {
+        "title": "ëíë(ìí¬ë¦¿ ê°ë  OST)",
+        "artist": "ê¹ë²ì",
+        "file_name": "ëíë.npz",
+        "feature_path": "./vocal_features/ëíë.npz"
+    },
+    "SN_0092": {
+        "title": "ëì¸",
+        "artist": "ìì¬ë²",
+        "file_name": "ëì¸.npz",
+        "feature_path": "./vocal_features/ëì¸.npz"
+    },
+    "SN_0093": {
+        "title": "ë¨ìë¥¼ ëª°ë¼",
+        "artist": "ë²ì¦",
+        "file_name": "ë¨ìë¥¼ ëª°ë¼.npz",
+        "feature_path": "./vocal_features/ë¨ìë¥¼ ëª°ë¼.npz"
+    },
+    "SN_0094": {
+        "title": "ë­ë§ê³ ìì´",
+        "artist": "ì²´ë¦¬íí°",
+        "file_name": "ë­ë§ê³ ìì´.npz",
+        "feature_path": "./vocal_features/ë­ë§ê³ ìì´.npz"
+    },
+    "SN_0095": {
+        "title": "ë´ ìì ìë¦ë¤ì´(ë·°í° ì¸ì¬ì´ë OST)",
+        "artist": "K.will(ì¼ì´ì)",
+        "file_name": "ë´ ìì ìë¦ë¤ì´.npz",
+        "feature_path": "./vocal_features/ë´ ìì ìë¦ë¤ì´.npz"
+    },
+    "SN_0096": {
+        "title": "ë´ ìì ì¡ì(ìµê³ ì ì¬ë OST)",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ë´ ìì ì¡ì.npz",
+        "feature_path": "./vocal_features/ë´ ìì ì¡ì.npz"
+    },
+    "SN_0097": {
+        "title": "ë´ ì¬ìë¼ëê¹",
+        "artist": "ì´ì¹ê¸°",
+        "file_name": "ë´ ì¬ìë¼ëê¹.npz",
+        "feature_path": "./vocal_features/ë´ ì¬ìë¼ëê¹.npz"
+    },
+    "SN_0098": {
+        "title": "ë´ê° ê·¸ë",
+        "artist": "íëê· ",
+        "file_name": "ë´ê° ê·¸ë.npz",
+        "feature_path": "./vocal_features/ë´ê° ê·¸ë.npz"
+    },
+    "SN_0099": {
+        "title": "ë´ê° ì ì§ë¥¸ ì¬ë",
+        "artist": "ìì°½ì ",
+        "file_name": "ë´ê° ì ì§ë¥¸ ì¬ë.npz",
+        "feature_path": "./vocal_features/ë´ê° ì ì§ë¥¸ ì¬ë.npz"
+    },
+    "SN_0100": {
+        "title": "ë´ê² ì¬ëì´ ë­ëê³  ë¬¼ì´ë³¸ë¤ë©´",
+        "artist": "ë¡ì´í´",
+        "file_name": "ë´ê² ì¬ëì´ ë­ëê³  ë¬¼ì´ë³¸ë¤ë©´.npz",
+        "feature_path": "./vocal_features/ë´ê² ì¬ëì´ ë­ëê³  ë¬¼ì´ë³¸ë¤ë©´.npz"
+    },
+    "SN_0101": {
+        "title": "ë´êº¼ì¤ì ìµê³ ",
+        "artist": "ì´í",
+        "file_name": "ë´êº¼ì¤ì ìµê³ .npz",
+        "feature_path": "./vocal_features/ë´êº¼ì¤ì ìµê³ .npz"
+    },
+    "SN_0102": {
+        "title": "ë ë ëê³ ",
+        "artist": "ìì¬í",
+        "file_name": "ë ë ëê³ .npz",
+        "feature_path": "./vocal_features/ë ë ëê³ .npz"
+    },
+    "SN_0103": {
+        "title": "ë ì¬ì©ë²",
+        "artist": "ìëí´",
+        "file_name": "ë ì¬ì©ë².npz",
+        "feature_path": "./vocal_features/ë ì¬ì©ë².npz"
+    },
+    "SN_0104": {
+        "title": "ëë ëì ë³ì´ì¼",
+        "artist": "LEEWOO(ì´ì°)",
+        "file_name": "ëë ëì ë³ì´ì¼.npz",
+        "feature_path": "./vocal_features/ëë ëì ë³ì´ì¼.npz"
+    },
+    "SN_0105": {
+        "title": "ëë ë",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ëë ë.npz",
+        "feature_path": "./vocal_features/ëë ë.npz"
+    },
+    "SN_0106": {
+        "title": "ëë¡ í¼ì´ì¤ë¼(flowering)",
+        "artist": "ë¬ìíë£¨",
+        "file_name": "ëë¡ í¼ì´ì¤ë¼.npz",
+        "feature_path": "./vocal_features/ëë¡ í¼ì´ì¤ë¼.npz"
+    },
+    "SN_0107": {
+        "title": "ëë¥¼ ë§ë",
+        "artist": "í´í´",
+        "file_name": "ëë¥¼ ë§ë.npz",
+        "feature_path": "./vocal_features/ëë¥¼ ë§ë.npz"
+    },
+    "SN_0108": {
+        "title": "ëë¥¼ ìí´",
+        "artist": "ìì¬ë²",
+        "file_name": "ëë¥¼ ìí´.npz",
+        "feature_path": "./vocal_features/ëë¥¼ ìí´.npz"
+    },
+    "SN_0109": {
+        "title": "ëìê² ë¿ê¸°ë¥¼",
+        "artist": "10CM",
+        "file_name": "ëìê² ë¿ê¸°ë¥¼.npz",
+        "feature_path": "./vocal_features/ëìê² ë¿ê¸°ë¥¼.npz"
+    },
+    "SN_0110": {
+        "title": "ëìë¤ë©´",
+        "artist": "ì ì¹í",
+        "file_name": "ëìë¤ë©´.npz",
+        "feature_path": "./vocal_features/ëìë¤ë©´.npz"
+    },
+    "SN_0111": {
+        "title": "ëì ëª¨ë  ìê°",
+        "artist": "ì±ìê²½",
+        "file_name": "ëì ëª¨ë  ìê°.npz",
+        "feature_path": "./vocal_features/ëì ëª¨ë  ìê°.npz"
+    },
+    "SN_0112": {
+        "title": "ëì ë²í¸ë¥¼ ëë¥´ê³ ",
+        "artist": "ìë",
+        "file_name": "ëì ë²í¸ë¥¼ ëë¥´ê³ .npz",
+        "feature_path": "./vocal_features/ëì ë²í¸ë¥¼ ëë¥´ê³ .npz"
+    },
+    "SN_0113": {
+        "title": "ë¤ê° ì¢ì ì´ì ",
+        "artist": "E.UL(ì´ì)",
+        "file_name": "ë¤ê° ì¢ì ì´ì .npz",
+        "feature_path": "./vocal_features/ë¤ê° ì¢ì ì´ì .npz"
+    },
+    "SN_0114": {
+        "title": "ë¸ëê° ëìì´",
+        "artist": "ìì¼ë¦¬",
+        "file_name": "ë¸ëê° ëìì´.npz",
+        "feature_path": "./vocal_features/ë¸ëê° ëìì´.npz"
+    },
+    "SN_0115": {
+        "title": "ë¸ëë°©ìì",
+        "artist": "ì¥ë²ì¤",
+        "file_name": "ë¸ëë°©ìì.npz",
+        "feature_path": "./vocal_features/ë¸ëë°©ìì.npz"
+    },
+    "SN_0116": {
+        "title": "ë, ì½, ì",
+        "artist": "íì",
+        "file_name": "ë ì½ ì.npz",
+        "feature_path": "./vocal_features/ë ì½ ì.npz"
+    },
+    "SN_0117": {
+        "title": "ëë¬¼ì´ ëë",
+        "artist": "K.will(ì¼ì´ì)",
+        "file_name": "ëë¬¼ì´ ëë.npz",
+        "feature_path": "./vocal_features/ëë¬¼ì´ ëë.npz"
+    },
+    "SN_0118": {
+        "title": "ëì¬ë",
+        "artist": "ì ì¹í",
+        "file_name": "ëì¬ë.npz",
+        "feature_path": "./vocal_features/ëì¬ë.npz"
+    },
+    "SN_0119": {
+        "title": "ëì ê½(ë¯¸ìíë¤ ì¬ëíë¤ OST)",
+        "artist": "ë°í¨ì ",
+        "file_name": "ëì ê½.npz",
+        "feature_path": "./vocal_features/ëì ê½.npz"
+    },
+    "SN_0120": {
+        "title": "ë",
+        "artist": "Hebi(í¤ë¹)",
+        "file_name": "ë.npz",
+        "feature_path": "./vocal_features/ë.npz"
+    },
+    "SN_0121": {
+        "title": "ë¦ì ë°¤ ëì ì§ ì ê³¨ëª©ê¸¸ìì",
+        "artist": "ë¸ì",
+        "file_name": "ë¦ì ë°¤ ëì ì§ ì ê³¨ëª©ê¸¸ìì.npz",
+        "feature_path": "./vocal_features/ë¦ì ë°¤ ëì ì§ ì ê³¨ëª©ê¸¸ìì.npz"
+    },
+    "SN_0122": {
+        "title": "ë¤ ì¤ê±°ì¼",
+        "artist": "ì´ì¹ê¸°",
+        "file_name": "ë¤ ì¤êº¼ì¼.npz",
+        "feature_path": "./vocal_features/ë¤ ì¤êº¼ì¼.npz"
+    },
+    "SN_0123": {
+        "title": "ë¤ì ë, ì¬ê¸°(ì¬ëì ë¶ìì°© OST)",
+        "artist": "ë°±ìë¦°",
+        "file_name": "ë¤ì ë ì¬ê¸°.npz",
+        "feature_path": "./vocal_features/ë¤ì ë ì¬ê¸°.npz"
+    },
+    "SN_0124": {
+        "title": "ë¤ì ì¬ëíë¤ë©´",
+        "artist": "ì ì¹í",
+        "file_name": "ë¤ì ì¬ëíë¤ë©´.npz",
+        "feature_path": "./vocal_features/ë¤ì ì¬ëíë¤ë©´.npz"
+    },
+    "SN_0125": {
+        "title": "ë¤íì´ë¤",
+        "artist": "ì´ì ",
+        "file_name": "ë¤íì´ë¤.npz",
+        "feature_path": "./vocal_features/ë¤íì´ë¤.npz"
+    },
+    "SN_0126": {
+        "title": "ë¬ë¦¬ ííí  ì ìì´ì",
+        "artist": "ë¡ì´í´",
+        "file_name": "ë¬ë¦¬ ííí  ì ìì´ì.npz",
+        "feature_path": "./vocal_features/ë¬ë¦¬ ííí  ì ìì´ì.npz"
+    },
+    "SN_0127": {
+        "title": "ëë©ì´(ì´íì í´ë¼ì° OST)",
+        "artist": "ííì°",
+        "file_name": "ëë©ì´.npz",
+        "feature_path": "./vocal_features/ëë©ì´.npz"
+    },
+    "SN_0128": {
+        "title": "ëëë¦¬ë¤",
+        "artist": "ì´ì¹ê¸°",
+        "file_name": "ëëë¦¬ë¤.npz",
+        "feature_path": "./vocal_features/ëëë¦¬ë¤.npz"
+    },
+    "SN_0129": {
+        "title": "ë ì¬ë",
+        "artist": "ì±ìê²½",
+        "file_name": "ë ì¬ë.npz",
+        "feature_path": "./vocal_features/ë ì¬ë.npz"
+    },
+    "SN_0130": {
+        "title": "ëë¼ë§",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ëë¼ë§.npz",
+        "feature_path": "./vocal_features/ëë¼ë§.npz"
+    },
+    "SN_0131": {
+        "title": "ë¤ë¦¬ëì...(ë² í ë²¤ ë°ì´ë¬ì¤ OST)",
+        "artist": "íì°",
+        "file_name": "ë¤ë¦¬ëì.npz",
+        "feature_path": "./vocal_features/ë¤ë¦¬ëì.npz"
+    },
+    "SN_0132": {
+        "title": "ë¨ê±°ì´ ì¬ë¦ë°¤ì ê°ê³  ë¨ì ê±´ ë³¼íìì§ë§",
+        "artist": "ìëë¹",
+        "file_name": "ë¨ê±°ì´ ì¬ë¦ë°¤ì ê°ê³  ë¨ì ê±´ ë³¼íìì§ë§.npz",
+        "feature_path": "./vocal_features/ë¨ê±°ì´ ì¬ë¦ë°¤ì ê°ê³  ë¨ì ê±´ ë³¼íìì§ë§.npz"
+    },
+    "SN_0133": {
+        "title": "ë¦¬ë¬´ì§",
+        "artist": "Be'O(ë¹ì¤)",
+        "file_name": "ë¦¬ë¬´ì§.npz",
+        "feature_path": "./vocal_features/ë¦¬ë¬´ì§.npz"
+    },
+    "SN_0134": {
+        "title": "ë§ìì ëë ¤ì(ì¬ëì ë¶ìì°© OST)",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ë§ìì ëë ¤ì.npz",
+        "feature_path": "./vocal_features/ë§ìì ëë ¤ì.npz"
+    },
+    "SN_0135": {
+        "title": "ë§ì£¼ì¹ì§ ë§ì",
+        "artist": "ì§ì",
+        "file_name": "ë§ì£¼ì¹ì§ ë§ì.npz",
+        "feature_path": "./vocal_features/ë§ì£¼ì¹ì§ ë§ì.npz"
+    },
+    "SN_0136": {
+        "title": "ë§ì½ì",
+        "artist": "íì°",
+        "file_name": "ë§ì½ì.npz",
+        "feature_path": "./vocal_features/ë§ì½ì.npz"
+    },
+    "SN_0137": {
+        "title": "ë§ì´ì¼(ìììë¤ OST)",
+        "artist": "ì´íê¸°",
+        "file_name": "ë§ì´ì¼.npz",
+        "feature_path": "./vocal_features/ë§ì´ì¼.npz"
+    },
+    "SN_0138": {
+        "title": "ë©´ë",
+        "artist": "ì¡°ì¥í",
+        "file_name": "ë©´ë.npz",
+        "feature_path": "./vocal_features/ë©´ë.npz"
+    },
+    "SN_0139": {
+        "title": "ë©¸ì¢ìê¸°ì¬ë",
+        "artist": "ì´ì°¬í",
+        "file_name": "ë©¸ì¢ìê¸°ì¬ë.npz",
+        "feature_path": "./vocal_features/ë©¸ì¢ìê¸°ì¬ë.npz"
+    },
+    "SN_0140": {
+        "title": "ëªëì½ë§",
+        "artist": "ì¹´ëê°ë ",
+        "file_name": "ëªëì½ë§.npz",
+        "feature_path": "./vocal_features/ëªëì½ë§.npz"
+    },
+    "SN_0141": {
+        "title": "ëª¨ë  ë , ëª¨ë  ìê°",
+        "artist": "í´í´",
+        "file_name": "ëª¨ë  ë , ëª¨ë  ìê°.npz",
+        "feature_path": "./vocal_features/ëª¨ë  ë , ëª¨ë  ìê°.npz"
+    },
+    "SN_0142": {
+        "title": "ëª¨ë¥´ìëì(PROD.ë¡ì½ë² ë¦¬)",
+        "artist": "ì¡°ì§¸ì¦",
+        "file_name": "ëª¨ë¥´ìëì.npz",
+        "feature_path": "./vocal_features/ëª¨ë¥´ìëì.npz"
+    },
+    "SN_0143": {
+        "title": "ë¬´ë¦",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ë¬´ë¦.npz",
+        "feature_path": "./vocal_features/ë¬´ë¦.npz"
+    },
+    "SN_0144": {
+        "title": "ë¬´ìì",
+        "artist": "MCì¤ëì´í¼",
+        "file_name": "ë¬´ìì.npz",
+        "feature_path": "./vocal_features/ë¬´ìì.npz"
+    },
+    "SN_0145": {
+        "title": "ë¯¸ìì",
+        "artist": "ì ì¸",
+        "file_name": "ë¯¸ìì.npz",
+        "feature_path": "./vocal_features/ë¯¸ìì.npz"
+    },
+    "SN_0146": {
+        "title": "ë°ëê¸°ìµ",
+        "artist": "ëì¼",
+        "file_name": "ë°ëê¸°ìµ.npz",
+        "feature_path": "./vocal_features/ë°ëê¸°ìµ.npz"
+    },
+    "SN_0147": {
+        "title": "ë°ëì´ ë¶ë¤",
+        "artist": "ì´ìë¼",
+        "file_name": "ë°ëì´ ë¶ë¤.npz",
+        "feature_path": "./vocal_features/ë°ëì´ ë¶ë¤.npz"
+    },
+    "SN_0148": {
+        "title": "ë°ê² ë¹ëë ë³ì´ ëì´ ë¹ì¶°ì¤ê²",
+        "artist": "ì¡ì´í",
+        "file_name": "ë°ê² ë¹ëë ë³ì´ ëì´ ë¹ì¶°ì¤ê².npz",
+        "feature_path": "./vocal_features/ë°ê² ë¹ëë ë³ì´ ëì´ ë¹ì¶°ì¤ê².npz"
+    },
+    "SN_0149": {
+        "title": "ë°¤, ë°ë¤",
+        "artist": "ìµì ë¦¬",
+        "file_name": "ë°¤, ë°ë¤.npz",
+        "feature_path": "./vocal_features/ë°¤, ë°ë¤.npz"
+    },
+    "SN_0150": {
+        "title": "ë°¤ì°ì±",
+        "artist": "SHAUN(ì)",
+        "file_name": "ë°¤ì°ì±.npz",
+        "feature_path": "./vocal_features/ë°¤ì°ì±.npz"
+    },
+    "SN_0151": {
+        "title": "ë°¤í¸ì§",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ë°¤í¸ì§.npz",
+        "feature_path": "./vocal_features/ë°¤í¸ì§.npz"
+    },
+    "SN_0152": {
+        "title": "ë°¤íëì ë³ì",
+        "artist": "ê²½ì",
+        "file_name": "ë°¤íëì ë³ì.npz",
+        "feature_path": "./vocal_features/ë°¤íëì ë³ì.npz"
+    },
+    "SN_0153": {
+        "title": "ë°°ì",
+        "artist": "ì¤ì¢ì ",
+        "file_name": "ë°°ì.npz",
+        "feature_path": "./vocal_features/ë°°ì.npz"
+    },
+    "SN_0154": {
+        "title": "ë²ë¦ì²ë¼ ìì ì¼ë¤",
+        "artist": "KCM",
+        "file_name": "ë²ë¦ì²ë¼ ìì ì¼ë¤.npz",
+        "feature_path": "./vocal_features/ë²ë¦ì²ë¼ ìì ì¼ë¤.npz"
+    },
+    "SN_0155": {
+        "title": "ë³",
+        "artist": "HALSOON",
+        "file_name": "ë³.npz",
+        "feature_path": "./vocal_features/ë³.npz"
+    },
+    "SN_0156": {
+        "title": "ë³´ê³  ì¶ë¤",
+        "artist": "ê¹ë²ì",
+        "file_name": "ë³´ê³  ì¶ë¤.npz",
+        "feature_path": "./vocal_features/ë³´ê³  ì¶ë¤.npz"
+    },
+    "SN_0157": {
+        "title": "ë³´ì¬ì¤ê²",
+        "artist": "ìì¼ë¦¬",
+        "file_name": "ë³´ì¬ì¤ê².npz",
+        "feature_path": "./vocal_features/ë³´ì¬ì¤ê².npz"
+    },
+    "SN_0158": {
+        "title": "ë´ë´ë´",
+        "artist": "ë¡ì´í´",
+        "file_name": "ë´ë´ë´.npz",
+        "feature_path": "./vocal_features/ë´ë´ë´.npz"
+    },
+    "SN_0159": {
+        "title": "ë´ì´ ìë",
+        "artist": "ë¡ì´í´",
+        "file_name": "ë´ì´ ìë.npz",
+        "feature_path": "./vocal_features/ë´ì´ ìë.npz"
+    },
+    "SN_0160": {
+        "title": "ë´ì´ ì¢ë??",
+        "artist": "10CM",
+        "file_name": "ë´ì´ ì¢ë.npz",
+        "feature_path": "./vocal_features/ë´ì´ ì¢ë.npz"
+    },
+    "SN_0161": {
+        "title": "ë¹ ë´ë¦¬ë ë ",
+        "artist": "ê°í",
+        "file_name": "ë¹ ë´ë¦¬ë ë .npz",
+        "feature_path": "./vocal_features/ë¹ ë´ë¦¬ë ë .npz"
+    },
+    "SN_0162": {
+        "title": "ë¹",
+        "artist": "í´í´",
+        "file_name": "ë¹.npz",
+        "feature_path": "./vocal_features/ë¹.npz"
+    },
+    "SN_0163": {
+        "title": "ë¹ê° ì¨ë¤",
+        "artist": "ì ì¹í",
+        "file_name": "ë¹ê° ì¨ë¤.npz",
+        "feature_path": "./vocal_features/ë¹ê° ì¨ë¤.npz"
+    },
+    "SN_0164": {
+        "title": "ë¹ë°ë²í¸486",
+        "artist": "ì¤í",
+        "file_name": "ë¹ë°ë²í¸486.npz",
+        "feature_path": "./vocal_features/ë¹ë°ë²í¸486.npz"
+    },
+    "SN_0165": {
+        "title": "ë¹ì ë¹ì (ì¬ê¸°ë¡ì´ ìì¬ìí2 OST PART.01)",
+        "artist": "ì´ë¬´ì§",
+        "file_name": "ë¹ì ë¹ì .npz",
+        "feature_path": "./vocal_features/ë¹ì ë¹ì .npz"
+    },
+    "SN_0166": {
+        "title": "ë¹ì ë©ìë",
+        "artist": "ìì¬í",
+        "file_name": "ë¹ì ë©ìë.npz",
+        "feature_path": "./vocal_features/ë¹ì ë©ìë.npz"
+    },
+    "SN_0167": {
+        "title": "ë¹íì´",
+        "artist": "(MoonMoon)ë¬¸ë¬¸",
+        "file_name": "ë¹íì´.npz",
+        "feature_path": "./vocal_features/ë¹íì´.npz"
+    },
+    "SN_0168": {
+        "title": "ë¹ë°(Villain)",
+        "artist": "ì¤íë¼ ì¥",
+        "file_name": "ë¹ë°(Villain).npz",
+        "feature_path": "./vocal_features/ë¹ë°(Villain).npz"
+    },
+    "SN_0169": {
+        "title": "ë¹¨ë",
+        "artist": "ì´ì ",
+        "file_name": "ë¹¨ë.npz",
+        "feature_path": "./vocal_features/ë¹¨ë.npz"
+    },
+    "SN_0170": {
+        "title": "ì¬ê±´ì ì§íì ",
+        "artist": "ì¤í",
+        "file_name": "ì¬ê±´ì ì§íì .npz",
+        "feature_path": "./vocal_features/ì¬ê±´ì ì§íì .npz"
+    },
+    "SN_0171": {
+        "title": "ì¬ê³(Four Seasons)",
+        "artist": "íì°",
+        "file_name": "ì¬ê³.npz",
+        "feature_path": "./vocal_features/ì¬ê³.npz"
+    },
+    "SN_0172": {
+        "title": "ì¬ë¼ì§ë¤(ver.íì¤í´ë¦¬í)",
+        "artist": "ProjectMoon",
+        "file_name": "ì¬ë¼ì§ë¤(íì¤í´ë¦¬í).npz",
+        "feature_path": "./vocal_features/ì¬ë¼ì§ë¤(íì¤í´ë¦¬í).npz"
+    },
+    "SN_0173": {
+        "title": "ì¬ë ì í´",
+        "artist": "ë°±ì§ì",
+        "file_name": "ì¬ë ì í´.npz",
+        "feature_path": "./vocal_features/ì¬ë ì í´.npz"
+    },
+    "SN_0174": {
+        "title": "ì¬ë ì°¾ì ì¸ì ì°¾ì(ìê°ë¤ ìêµ¬ë¤ OST)",
+        "artist": "ì¡°í­ì¡°",
+        "file_name": "ì¬ë ì°¾ì ì¸ì ì°¾ì.npz",
+        "feature_path": "./vocal_features/ì¬ë ì°¾ì ì¸ì ì°¾ì.npz"
+    },
+    "SN_0175": {
+        "title": "ì¬ëë¹",
+        "artist": "ê¹íì°",
+        "file_name": "ì¬ëë¹.npz",
+        "feature_path": "./vocal_features/ì¬ëë¹.npz"
+    },
+    "SN_0176": {
+        "title": "ì¬ëì ì°ìµì´ ììë¤ë©´",
+        "artist": "ìì¬í",
+        "file_name": "ì¬ëì ì°ìµì´ ììë¤ë©´.npz",
+        "feature_path": "./vocal_features/ì¬ëì ì°ìµì´ ììë¤ë©´.npz"
+    },
+    "SN_0177": {
+        "title": "ì¬ëì ë ëë§ê°(ì ì¬ì ìê°ì¨ OST)",
+        "artist": "ììì",
+        "file_name": "ì¬ëì ë ëë§ê°.npz",
+        "feature_path": "./vocal_features/ì¬ëì ë ëë§ê°.npz"
+    },
+    "SN_0178": {
+        "title": "ì¬ëì ë´ë¹ì²ë¼...ì´ë³ì ê²¨ì¸ë¹ì²ë¼...",
+        "artist": "ìíì ",
+        "file_name": "ì¬ëì ë´ë¹ì²ë¼.npz",
+        "feature_path": "./vocal_features/ì¬ëì ë´ë¹ì²ë¼.npz"
+    },
+    "SN_0179": {
+        "title": "ì¬ëì ìíì ë¤ë°©ìì",
+        "artist": "10CM",
+        "file_name": "ì¬ëì ìíì ë¤ë°©ìì.npz",
+        "feature_path": "./vocal_features/ì¬ëì ìíì ë¤ë°©ìì.npz"
+    },
+    "SN_0180": {
+        "title": "ì¬ëì ì§ë ìë¡ ëì± ì ëªíê² ë¨ì",
+        "artist": "ì ìê·¼",
+        "file_name": "ì¬ëì ì§ë ìë¡ ëì± ì ëªíê² ë¨ì.npz",
+        "feature_path": "./vocal_features/ì¬ëì ì§ë ìë¡ ëì± ì ëªíê² ë¨ì.npz"
+    },
+    "SN_0181": {
+        "title": "ì¬ëì ì¸ì´",
+        "artist": "ê¹ë¯¼ì",
+        "file_name": "ì¬ëì ì¸ì´.npz",
+        "feature_path": "./vocal_features/ì¬ëì ì¸ì´.npz"
+    },
+    "SN_0182": {
+        "title": "ì¬ëì´ë ë©ë¡ë ìì´",
+        "artist": "ì ìê·¼",
+        "file_name": "ì¬ëì´ë ë©ë¡ë ìì´.npz",
+        "feature_path": "./vocal_features/ì¬ëì´ë ë©ë¡ë ìì´.npz"
+    },
+    "SN_0183": {
+        "title": "ì¬ëì¸ê±¸",
+        "artist": "ëª¨ì¸",
+        "file_name": "ì¬ëì¸ê±¸.npz",
+        "feature_path": "./vocal_features/ì¬ëì¸ê±¸.npz"
+    },
+    "SN_0184": {
+        "title": "ì¬ëíê² ë  ê±°ì¼",
+        "artist": "íë¡ë¡",
+        "file_name": "ì¬ëíê² ë  ê±°ì¼.npz",
+        "feature_path": "./vocal_features/ì¬ëíê² ë  ê±°ì¼.npz"
+    },
+    "SN_0185": {
+        "title": "ì¬ëíê¸´ íìëì ì¤ì³ê°ë ì¸ì°ì´ìëì ì§§ì§ ìì ì°ë¦¬ í¨ê»íë ìê°ë¤ì´ ìê¾¸ ë´ ë§ìì ê°ë¬ëë¤",
+        "artist": "ìëë¹",
+        "file_name": "ì¬ëíê¸´ íìëì ì¤ì³ê°ë ì¸ì°ì´ìëì.npz",
+        "feature_path": "./vocal_features/ì¬ëíê¸´ íìëì ì¤ì³ê°ë ì¸ì°ì´ìëì.npz"
+    },
+    "SN_0186": {
+        "title": "ì¬ëíì§ ììì ê·¸ë¬ì´",
+        "artist": "ìíë³",
+        "file_name": "ì¬ëíì§ ììì ê·¸ë¬ì´.npz",
+        "feature_path": "./vocal_features/ì¬ëíì§ ììì ê·¸ë¬ì´.npz"
+    },
+    "SN_0187": {
+        "title": "ì¬ëí íì",
+        "artist": "ë°í¨ì ",
+        "file_name": "ì¬ëí íì.npz",
+        "feature_path": "./vocal_features/ì¬ëí íì.npz"
+    },
+    "SN_0188": {
+        "title": "ì¬ëíë¤ë íí ë§",
+        "artist": "ê¹ì°ì°",
+        "file_name": "ì¬ëíë¤ë íí ë§.npz",
+        "feature_path": "./vocal_features/ì¬ëíë¤ë íí ë§.npz"
+    },
+    "SN_0189": {
+        "title": "ì¬ëíìì",
+        "artist": "ë¦°",
+        "file_name": "ì¬ëíìì.npz",
+        "feature_path": "./vocal_features/ì¬ëíìì.npz"
+    },
+    "SN_0190": {
+        "title": "ì¬ëíì§ë§",
+        "artist": "ê¹ê´ì",
+        "file_name": "ì¬ëíì§ë§.npz",
+        "feature_path": "./vocal_features/ì¬ëíì§ë§.npz"
+    },
+    "SN_0191": {
+        "title": "ì¬ì¤ë§ì¼ë´ê°ë§ì¼ê·¸ê²ê·¸ë¬ëê¹ë§ì´ì¼",
+        "artist": "Kassy(ì¼ì´ì)",
+        "file_name": "ì¬ì¤ë§ì¼ë´ê°ë§ì¼ê·¸ê²ê·¸ë¬ëê¹ë§ì´ì¼.npz",
+        "feature_path": "./vocal_features/ì¬ì¤ë§ì¼ë´ê°ë§ì¼ê·¸ê²ê·¸ë¬ëê¹ë§ì´ì¼.npz"
+    },
+    "SN_0192": {
+        "title": "ì¬ìì´ ì§ëë©´ ì°ë¦¬ í¤ì´ì ¸ì",
+        "artist": "ì²¸",
+        "file_name": "ì¬ìì´ ì§ëë©´ ì°ë¦¬ í¤ì´ì ¸ì.npz",
+        "feature_path": "./vocal_features/ì¬ìì´ ì§ëë©´ ì°ë¦¬ í¤ì´ì ¸ì.npz"
+    },
+    "SN_0193": {
+        "title": "ì­ì ",
+        "artist": "ì´ì¹ê¸°",
+        "file_name": "ì­ì .npz",
+        "feature_path": "./vocal_features/ì­ì .npz"
+    },
+    "SN_0194": {
+        "title": "ìë²½ íµí",
+        "artist": "ì ì¬",
+        "file_name": "ìë²½ íµí.npz",
+        "feature_path": "./vocal_features/ìë²½ íµí.npz"
+    },
+    "SN_0195": {
+        "title": "ìë(ê·¸ í´ ì°ë¦¬ë OST)",
+        "artist": "10CM",
+        "file_name": "ìë.npz",
+        "feature_path": "./vocal_features/ìë.npz"
+    },
+    "SN_0196": {
+        "title": "ìì¸ì ë¬",
+        "artist": "ê¹ê±´ëª¨",
+        "file_name": "ìì¸ì ë¬.npz",
+        "feature_path": "./vocal_features/ìì¸ì ë¬.npz"
+    },
+    "SN_0197": {
+        "title": "ììª½ íë",
+        "artist": "ì´ì¹ì² ",
+        "file_name": "ììª½ íë.npz",
+        "feature_path": "./vocal_features/ììª½ íë.npz"
+    },
+    "SN_0198": {
+        "title": "ì ì ê·¸ì´ ì£¼ëê°",
+        "artist": "1415",
+        "file_name": "ì ì ê·¸ì´ ì£¼ëê°.npz",
+        "feature_path": "./vocal_features/ì ì ê·¸ì´ ì£¼ëê°.npz"
+    },
+    "SN_0199": {
+        "title": "ìëê¸°(ì ì¬ ìê³  íì´ OST)",
+        "artist": "ì´í´ë¦½ì¤",
+        "file_name": "ìëê¸°.npz",
+        "feature_path": "./vocal_features/ìëê¸°.npz"
+    },
+    "SN_0200": {
+        "title": "ìì£¼ í ì",
+        "artist": "ìì°½ì ",
+        "file_name": "ìì£¼ í ì.npz",
+        "feature_path": "./vocal_features/ìì£¼ í ì.npz"
+    },
+    "SN_0201": {
+        "title": "ìëì§ë§",
+        "artist": "ìì¼ë¦¬",
+        "file_name": "ì ëì§ ë§.npz",
+        "feature_path": "./vocal_features/ì ëì§ ë§.npz"
+    },
+    "SN_0202": {
+        "title": "ì²",
+        "artist": "ìµì ë¦¬",
+        "file_name": "ì².npz",
+        "feature_path": "./vocal_features/ì².npz"
+    },
+    "SN_0203": {
+        "title": "ì¤ë¬¼ ë¤ì¯, ì¤ë¬¼ íë",
+        "artist": "ìì°ë¦¼",
+        "file_name": "ì¤ë¬¼ ë¤ì¯, ì¤ë¬¼ íë.npz",
+        "feature_path": "./vocal_features/ì¤ë¬¼ ë¤ì¯, ì¤ë¬¼ íë.npz"
+    },
+    "SN_0204": {
+        "title": "ì¤í ì»¤",
+        "artist": "10CM",
+        "file_name": "ì¤í ì»¤.npz",
+        "feature_path": "./vocal_features/ì¤í ì»¤.npz"
+    },
+    "SN_0205": {
+        "title": "ì¬í ì´ëì¥",
+        "artist": "ììí¬(ì§í)",
+        "file_name": "ì¬í ì´ëì¥.npz",
+        "feature_path": "./vocal_features/ì¬í ì´ëì¥.npz"
+    },
+    "SN_0206": {
+        "title": "ì¬í íì©ë²",
+        "artist": "ê¹ë²ì",
+        "file_name": "ì¬í íì©ë².npz",
+        "feature_path": "./vocal_features/ì¬í íì©ë².npz"
+    },
+    "SN_0207": {
+        "title": "ìê°ì ê±°ì¬ë¬",
+        "artist": "ë¦°",
+        "file_name": "ìê°ì ê±°ì¬ë¬.npz",
+        "feature_path": "./vocal_features/ìê°ì ê±°ì¬ë¬.npz"
+    },
+    "SN_0208": {
+        "title": "ìë  ê½ì ë¬¼ì ì£¼ë¯",
+        "artist": "ë°íì",
+        "file_name": "ìë  ê½ì ë¬¼ì ì£¼ë¯.npz",
+        "feature_path": "./vocal_features/ìë  ê½ì ë¬¼ì ì£¼ë¯.npz"
+    },
+    "SN_0209": {
+        "title": "ìë ¥",
+        "artist": "ë°ì¬ì ",
+        "file_name": "ìë ¥.npz",
+        "feature_path": "./vocal_features/ìë ¥.npz"
+    },
+    "SN_0210": {
+        "title": "ìì",
+        "artist": "ê°í¸",
+        "file_name": "ìì.npz",
+        "feature_path": "./vocal_features/ìì.npz"
+    },
+    "SN_0211": {
+        "title": "ììì ìì´",
+        "artist": "MAKTUB(ë§í¬í½)",
+        "file_name": "ììì ìì´.npz",
+        "feature_path": "./vocal_features/ììì ìì´.npz"
+    },
+    "SN_0212": {
+        "title": "ì í¸ë±",
+        "artist": "ì´ë¬´ì§",
+        "file_name": "ì í¸ë±.npz",
+        "feature_path": "./vocal_features/ì í¸ë±.npz"
+    },
+    "SN_0213": {
+        "title": "ì¬",
+        "artist": "DK(ëìë²)",
+        "file_name": "ì¬.npz",
+        "feature_path": "./vocal_features/ì¬.npz"
+    },
+    "SN_0214": {
+        "title": "ìë ì¬ë ìê¸°",
+        "artist": "San E(ì°ì´)",
+        "file_name": "ìë ì¬ë ìê¸°.npz",
+        "feature_path": "./vocal_features/ìë ì¬ë ìê¸°.npz"
+    },
+    "SN_0215": {
+        "title": "ìë¡í(ì¬ê¸°ë¡ì´ ìì¬ìí OST)",
+        "artist": "ì¡°ì ì",
+        "file_name": "ìë¡í.npz",
+        "feature_path": "./vocal_features/ìë¡í.npz"
+    },
+    "SN_0216": {
+        "title": "ìë©ë¦¬ì¹´ë¸",
+        "artist": "10CM",
+        "file_name": "ìë©ë¦¬ì¹´ë¸.npz",
+        "feature_path": "./vocal_features/ìë©ë¦¬ì¹´ë¸.npz"
+    },
+    "SN_0217": {
+        "title": "ìë¬´ ë¸ë",
+        "artist": "ì§ì½(ZICO)",
+        "file_name": "ìë¬´ ë¸ë.npz",
+        "feature_path": "./vocal_features/ìë¬´ ë¸ë.npz"
+    },
+    "SN_0218": {
+        "title": "ìë ëì ì¬ë",
+        "artist": "ì±ìê²½",
+        "file_name": "ìë ëì ì¬ë.npz",
+        "feature_path": "./vocal_features/ìë ëì ì¬ë.npz"
+    },
+    "SN_0219": {
+        "title": "ìë(í¸í ë¸ë£¨ë OST)",
+        "artist": "í´í´",
+        "file_name": "ìë.npz",
+        "feature_path": "./vocal_features/ìë.npz"
+    },
+    "SN_0220": {
+        "title": "ììì¤",
+        "artist": "ì ì¤ì¼",
+        "file_name": "ììì¤.npz",
+        "feature_path": "./vocal_features/ììì¤.npz"
+    },
+    "SN_0221": {
+        "title": "ì¼ìí",
+        "artist": "ë°í¨ì ",
+        "file_name": "ì¼ìí.npz",
+        "feature_path": "./vocal_features/ì¼ìí.npz"
+    },
+    "SN_0222": {
+        "title": "ìíëêµ",
+        "artist": "Zion.T(ìì´ì¸í°)",
+        "file_name": "ìíëêµ.npz",
+        "feature_path": "./vocal_features/ìíëêµ.npz"
+    },
+    "SN_0223": {
+        "title": "ì´ëìë",
+        "artist": "M.C the MAX(ì ì¨ëë§¥ì¤)",
+        "file_name": "ì´ëìë.npz",
+        "feature_path": "./vocal_features/ì´ëìë.npz"
+    },
+    "SN_0224": {
+        "title": "ì´ë¥¸ìì´",
+        "artist": "ê±°ë¯¸",
+        "file_name": "ì´ë¥¸ìì´.npz",
+        "feature_path": "./vocal_features/ì´ë¥¸ìì´.npz"
+    },
+    "SN_0225": {
+        "title": "ì´ì ë³´ë¤ ì¬í ì¤ë",
+        "artist": "WOODY(ì°ë)",
+        "file_name": "ì´ì ë³´ë¤ ì¬í ì¤ë.npz",
+        "feature_path": "./vocal_features/ì´ì ë³´ë¤ ì¬í ì¤ë.npz"
+    },
+    "SN_0226": {
+        "title": "ìí¼ìë",
+        "artist": "ì´ë¬´ì§",
+        "file_name": "ìí¼ìë.npz",
+        "feature_path": "./vocal_features/ìí¼ìë.npz"
+    },
+    "SN_0227": {
+        "title": "ì¬ì°ë¹(ë´ ì¬ìì¹êµ¬ë êµ¬ë¯¸í¸ OST)",
+        "artist": "ì´ì í¬",
+        "file_name": "ì¬ì°ë¹.npz",
+        "feature_path": "./vocal_features/ì¬ì°ë¹.npz"
+    },
+    "SN_0228": {
+        "title": "ì¬ì í ìë¦ë¤ì´ì§",
+        "artist": "ê¹ì°ì°",
+        "file_name": "ì¬ì í ìë¦ë¤ì´ì§.npz",
+        "feature_path": "./vocal_features/ì¬ì í ìë¦ë¤ì´ì§.npz"
+    },
+    "SN_0229": {
+        "title": "ì´ì ì¤",
+        "artist": "ë²¤",
+        "file_name": "ì´ì  ì¤.npz",
+        "feature_path": "./vocal_features/ì´ì  ì¤.npz"
+    },
+    "SN_0230": {
+        "title": "ì¼ë¼(Karma)",
+        "artist": "ë¬ìíë£¨",
+        "file_name": "ì¼ë¼(Karma).npz",
+        "feature_path": "./vocal_features/ì¼ë¼(Karma).npz"
+    },
+    "SN_0231": {
+        "title": "ì¤ë í¤ì´ì¡ì´ì",
+        "artist": "ì¤í",
+        "file_name": "ì¤ë í¤ì´ì¡ì´ì.npz",
+        "feature_path": "./vocal_features/ì¤ë í¤ì´ì¡ì´ì.npz"
+    },
+    "SN_0232": {
+        "title": "ì¤ëë ë¹ëë ëìê²(To You My Light)(Feat.ì´ë¼ì¨)",
+        "artist": "MAKTUB(ë§í¬í½)",
+        "file_name": "ì¤ëë ë¹ëë ëìê².npz",
+        "feature_path": "./vocal_features/ì¤ëë ë¹ëë ëìê².npz"
+    },
+    "SN_0233": {
+        "title": "ì¤ëë ë¸ë",
+        "artist": "ì¤í ë© ìê·¸",
+        "file_name": "ì¤ëë ë¸ë.npz",
+        "feature_path": "./vocal_features/ì¤ëë ë¸ë.npz"
+    },
+    "SN_0234": {
+        "title": "ì¤ë¥´ë§ê¸¸",
+        "artist": "ì¤ì¢ì ",
+        "file_name": "ì¤ë¥´ë§ê¸¸.npz",
+        "feature_path": "./vocal_features/ì¤ë¥´ë§ê¸¸.npz"
+    },
+    "SN_0235": {
+        "title": "ì¤ë¥´í¸êµ¬ë¦",
+        "artist": "ì¤í",
+        "file_name": "ì¤ë¥´í¸êµ¬ë¦.npz",
+        "feature_path": "./vocal_features/ì¤ë¥´í¸êµ¬ë¦.npz"
+    },
+    "SN_0236": {
+        "title": "ì©ì ëª»í´",
+        "artist": "ì°¨ìê²½",
+        "file_name": "ì©ì ëª»í´.npz",
+        "feature_path": "./vocal_features/ì©ì ëª»í´.npz"
+    },
+    "SN_0237": {
+        "title": "ìììì",
+        "artist": "íì¤",
+        "file_name": "ìììì.npz",
+        "feature_path": "./vocal_features/ìììì.npz"
+    },
+    "SN_0238": {
+        "title": "ìê¸ì¤(ì¾ê±¸ì¶í¥ OST)",
+        "artist": "izi",
+        "file_name": "ìê¸ì¤.npz",
+        "feature_path": "./vocal_features/ìê¸ì¤.npz"
+    },
+    "SN_0239": {
+        "title": "ì´ ë°ë³´ì¼",
+        "artist": "ì ì¹í",
+        "file_name": "ì´ ë°ë³´ì¼.npz",
+        "feature_path": "./vocal_features/ì´ ë°ë³´ì¼.npz"
+    },
+    "SN_0240": {
+        "title": "ì´ ë°¤ì ë¹ë ¤ ë§í´ì",
+        "artist": "10CM",
+        "file_name": "ì´ ë°¤ì ë¹ë ¤ ë§í´ì.npz",
+        "feature_path": "./vocal_features/ì´ ë°¤ì ë¹ë ¤ ë§í´ì.npz"
+    },
+    "SN_0241": {
+        "title": "ì´ ìì¤ì ëì ë¤ì ì¨ë³´ë ¤ í´",
+        "artist": "íëê·¼",
+        "file_name": "ì´ ìì¤ì ëì ë¤ì ì¨ë³´ë ¤ í´.npz",
+        "feature_path": "./vocal_features/ì´ ìì¤ì ëì ë¤ì ì¨ë³´ë ¤ í´.npz"
+    },
+    "SN_0242": {
+        "title": "ì´ë¬ì§ë§ ì ë°",
+        "artist": "K.will(ì¼ì´ì)",
+        "file_name": "ì´ë¬ì§ë§ ì ë°.npz",
+        "feature_path": "./vocal_features/ì´ë¬ì§ë§ ì ë°.npz"
+    },
+    "SN_0243": {
+        "title": "ì´ë´ê±°ë©´ ê·¸ë¬ì§ ë§ì§",
+        "artist": "ë°±ìì°",
+        "file_name": "ì´ë´ê±°ë©´ ê·¸ë¬ì§ ë§ì§.npz",
+        "feature_path": "./vocal_features/ì´ë´ê±°ë©´ ê·¸ë¬ì§ ë§ì§.npz"
+    },
+    "SN_0244": {
+        "title": "ì´ë¦ìê²",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ì´ë¦ìê².npz",
+        "feature_path": "./vocal_features/ì´ë¦ìê².npz"
+    },
+    "SN_0245": {
+        "title": "ì´ë³íì",
+        "artist": "ê¹ì°ì°",
+        "file_name": "ì´ë³íì.npz",
+        "feature_path": "./vocal_features/ì´ë³íì.npz"
+    },
+    "SN_0246": {
+        "title": "ì´ë³íë¬ ê°ë ê¸¸",
+        "artist": "ìíë³",
+        "file_name": "ì´ë³íë¬ ê°ë ê¸¸.npz",
+        "feature_path": "./vocal_features/ì´ë³íë¬ ê°ë ê¸¸.npz"
+    },
+    "SN_0247": {
+        "title": "ì¸ì¬",
+        "artist": "ë²ì§",
+        "file_name": "ì¸ì¬.npz",
+        "feature_path": "./vocal_features/ì¸ì¬.npz"
+    },
+    "SN_0248": {
+        "title": "ì¸ì°",
+        "artist": "ì´ì í¬",
+        "file_name": "ì¸ì°.npz",
+        "feature_path": "./vocal_features/ì¸ì°.npz"
+    },
+    "SN_0249": {
+        "title": "ìì´ì¤ì",
+        "artist": "íê°",
+        "file_name": "ìì´ì¤ì.npz",
+        "feature_path": "./vocal_features/ìì´ì¤ì.npz"
+    },
+    "SN_0250": {
+        "title": "ììì(ì°ì íë ì´ë¦¬ì¤í¸2 OST)",
+        "artist": "í´í´",
+        "file_name": "ììì.npz",
+        "feature_path": "./vocal_features/ììì.npz"
+    },
+    "SN_0251": {
+        "title": "ìì§ ë§ìì",
+        "artist": "ë°±ì§ì",
+        "file_name": "ìì§ ë§ìì.npz",
+        "feature_path": "./vocal_features/ìì§ ë§ìì.npz"
+    },
+    "SN_0252": {
+        "title": "ì ì§ë´ì, ì°ë¦¬",
+        "artist": "ë¡ì´í´",
+        "file_name": "ì ì§ë´ì ì°ë¦¬.npz",
+        "feature_path": "./vocal_features/ì ì§ë´ì ì°ë¦¬.npz"
+    },
+    "SN_0253": {
+        "title": "ì¥ë§",
+        "artist": "ì ì¸",
+        "file_name": "ì¥ë§.npz",
+        "feature_path": "./vocal_features/ì¥ë§.npz"
+    },
+    "SN_0254": {
+        "title": "ì ë°",
+        "artist": "ì´ìë¼",
+        "file_name": "ì ë°.npz",
+        "feature_path": "./vocal_features/ì ë°.npz"
+    },
+    "SN_0255": {
+        "title": "ì ìë¦¬ê±¸ì",
+        "artist": "ê¹ì¢êµ­",
+        "file_name": "ì ìë¦¬ê±¸ì.npz",
+        "feature_path": "./vocal_features/ì ìë¦¬ê±¸ì.npz"
+    },
+    "SN_0256": {
+        "title": "ì¢ë",
+        "artist": "ì¤ì¢ì ",
+        "file_name": "ì¢ë.npz",
+        "feature_path": "./vocal_features/ì¢ë.npz"
+    },
+    "SN_0257": {
+        "title": "ì¢ì ë ",
+        "artist": "IU(ìì´ì )",
+        "file_name": "ì¢ì ë .npz",
+        "feature_path": "./vocal_features/ì¢ì ë .npz"
+    },
+    "SN_0258": {
+        "title": "ì£¼ì íë ì°ì¸ë¤ì ìí´",
+        "artist": "ìëë¹",
+        "file_name": "ì£¼ì íë ì°ì¸ë¤ì ìí´.npz",
+        "feature_path": "./vocal_features/ì£¼ì íë ì°ì¸ë¤ì ìí´.npz"
+    },
+    "SN_0259": {
+        "title": "ì§ê¸ë¶í°",
+        "artist": "Hebi(í¤ë¹)",
+        "file_name": "ì§ê¸ë¶í°.npz",
+        "feature_path": "./vocal_features/ì§ê¸ë¶í°.npz"
+    },
+    "SN_0260": {
+        "title": "ì§ëì¤ë¤",
+        "artist": "ëë¡",
+        "file_name": "ì§ëì¤ë¤.npz",
+        "feature_path": "./vocal_features/ì§ëì¤ë¤.npz"
+    },
+    "SN_0261": {
+        "title": "ì§ì°ê°",
+        "artist": "ALi(ìë¦¬)",
+        "file_name": "ì§ì°ê°.npz",
+        "feature_path": "./vocal_features/ì§ì°ê°.npz"
+    },
+    "SN_0262": {
+        "title": "ì°¨ë§...",
+        "artist": "ì±ìê²½",
+        "file_name": "ì°¨ë§.npz",
+        "feature_path": "./vocal_features/ì°¨ë§.npz"
+    },
+    "SN_0263": {
+        "title": "ì°°ëê° ììì´ ë  ë",
+        "artist": "MAKTUB(ë§í¬í½)",
+        "file_name": "ì°°ëê° ììì´ ë  ë.npz",
+        "feature_path": "./vocal_features/ì°°ëê° ììì´ ë  ë.npz"
+    },
+    "SN_0264": {
+        "title": "ì²ëì ì¬ë",
+        "artist": "ë°ìê·",
+        "file_name": "ì²ëì ì¬ë.npz",
+        "feature_path": "./vocal_features/ì²ëì ì¬ë.npz"
+    },
+    "SN_0265": {
+        "title": "ì²ìì°",
+        "artist": "ì´ì°½ì­",
+        "file_name": "ì²ìì°.npz",
+        "feature_path": "./vocal_features/ì²ìì°.npz"
+    },
+    "SN_0266": {
+        "title": "ì²« ë",
+        "artist": "ì ì¤ì¼",
+        "file_name": "ì²« ë.npz",
+        "feature_path": "./vocal_features/ì²« ë.npz"
+    },
+    "SN_0267": {
+        "title": "ì²« ëì²ë¼ ëìê² ê°ê² ë¤",
+        "artist": "ìì¼ë¦¬",
+        "file_name": "ì²« ëì²ë¼ ëìê² ê°ê² ë¤.npz",
+        "feature_path": "./vocal_features/ì²« ëì²ë¼ ëìê² ê°ê² ë¤.npz"
+    },
+    "SN_0268": {
+        "title": "ì²«ì¬ë",
+        "artist": "ë²ì¤ì»¤ë²ì¤ì»¤",
+        "file_name": "ì²«ì¬ë.npz",
+        "feature_path": "./vocal_features/ì²«ì¬ë.npz"
+    },
+    "SN_0269": {
+        "title": "ì²­ì¶ë§í",
+        "artist": "ì´ë¬´ì§",
+        "file_name": "ì²­ì¶ë§í.npz",
+        "feature_path": "./vocal_features/ì²­ì¶ë§í.npz"
+    },
+    "SN_0270": {
+        "title": "ì²­í¼íì§ ìì ì´ì ë¥¼ ëª» ì°¾ìì´",
+        "artist": "ì´ë¬´ì§",
+        "file_name": "ì²­í¼íì§ ìì ì´ì ë¥¼ ëª» ì°¾ìì´.npz",
+        "feature_path": "./vocal_features/ì²­í¼íì§ ìì ì´ì ë¥¼ ëª» ì°¾ìì´.npz"
+    },
+    "SN_0271": {
+        "title": "ì´ ë§ì ê²ì²ë¼",
+        "artist": "ë°±ì§ì",
+        "file_name": "ì´ ë§ì ê²ì²ë¼.npz",
+        "feature_path": "./vocal_features/ì´ ë§ì ê²ì²ë¼.npz"
+    },
+    "SN_0272": {
+        "title": "ìµê³ ì íì´(ê´ì°®ì ì¬ëì´ì¼ OST)",
+        "artist": "ì²¸",
+        "file_name": "ìµê³ ì íì´.npz",
+        "feature_path": "./vocal_features/ìµê³ ì íì´.npz"
+    },
+    "SN_0273": {
+        "title": "ì¶ìµì ë§ë¨ë³´ë¤ ì´ë³ì ë¨ì",
+        "artist": "ì ëí",
+        "file_name": "ì¶ìµì ë§ë¨ë³´ë¤ ì´ë³ì ë¨ì.npz",
+        "feature_path": "./vocal_features/ì¶ìµì ë§ë¨ë³´ë¤ ì´ë³ì ë¨ì.npz"
+    },
+    "SN_0274": {
+        "title": "ì¶ìµì ì¬ëì ë®ì",
+        "artist": "ë°í¨ì ",
+        "file_name": "ì¶ìµì ì¬ëì ë®ì.npz",
+        "feature_path": "./vocal_features/ì¶ìµì ì¬ëì ë®ì.npz"
+    },
+    "SN_0275": {
+        "title": "ì¶ë°",
+        "artist": "ê¹ëë¥ ",
+        "file_name": "ì¶ë°.npz",
+        "feature_path": "./vocal_features/ì¶ë°.npz"
+    },
+    "SN_0276": {
+        "title": "ì¶í­",
+        "artist": "ììì",
+        "file_name": "ì¶í­.npz",
+        "feature_path": "./vocal_features/ì¶í­.npz"
+    },
+    "SN_0277": {
+        "title": "ì·¨ê¸°ë¥¼ ë¹ë ¤",
+        "artist": "ì°ë¤",
+        "file_name": "ì·¨ê¸°ë¥¼ ë¹ë ¤.npz",
+        "feature_path": "./vocal_features/ì·¨ê¸°ë¥¼ ë¹ë ¤.npz"
+    },
+    "SN_0278": {
+        "title": "ì·¨ì¤ì§ë´",
+        "artist": "ê¹ëë¥ ",
+        "file_name": "ì·¨ì¤ì§ë´.npz",
+        "feature_path": "./vocal_features/ì·¨ì¤ì§ë´.npz"
+    },
+    "SN_0279": {
+        "title": "ì¹êµ¬ë¼ë ë  ê±¸ ê·¸ë¬ì´",
+        "artist": "ê±°ë¯¸",
+        "file_name": "ì¹êµ¬ë¼ë ë  ê±¸ ê·¸ë¬ì´.npz",
+        "feature_path": "./vocal_features/ì¹êµ¬ë¼ë ë  ê±¸ ê·¸ë¬ì´.npz"
+    },
+    "SN_0280": {
+        "title": "í¸ì§í ê²ì",
+        "artist": "ë°ì í",
+        "file_name": "í¸ì§í ê²ì.npz",
+        "feature_path": "./vocal_features/í¸ì§í ê²ì.npz"
+    },
+    "SN_0281": {
+        "title": "í¬ì¥ë§ì°¨",
+        "artist": "í©ì¸ì±",
+        "file_name": "í¬ì¥ë§ì°¨.npz",
+        "feature_path": "./vocal_features/í¬ì¥ë§ì°¨.npz"
+    },
+    "SN_0282": {
+        "title": "í°ìí¸",
+        "artist": "10CM",
+        "file_name": "í°ìí¸.npz",
+        "feature_path": "./vocal_features/í°ìí¸.npz"
+    },
+    "SN_0283": {
+        "title": "í¼ë¸í¤ì¤",
+        "artist": "ë¡ì´í´",
+        "file_name": "í¼ë¸í¤ì¤.npz",
+        "feature_path": "./vocal_features/í¼ë¸í¤ì¤.npz"
+    },
+    "SN_0284": {
+        "title": "íëì ë¬ë¦¬ë¤",
+        "artist": "ì´ì ",
+        "file_name": "íëì ë¬ë¦¬ë¤.npz",
+        "feature_path": "./vocal_features/íëì ë¬ë¦¬ë¤.npz"
+    },
+    "SN_0285": {
+        "title": "íë£¨ë ê·¸ëë¥¼ ì¬ëíì§ ìì ì ì´ ììë¤",
+        "artist": "ìì°½ì ",
+        "file_name": "íë£¨ë ê·¸ëë¥¼ ì¬ëíì§ ìì ì ì´ ììë¤.npz",
+        "feature_path": "./vocal_features/íë£¨ë ê·¸ëë¥¼ ì¬ëíì§ ìì ì ì´ ììë¤.npz"
+    },
+    "SN_0286": {
+        "title": "í ë¨ì",
+        "artist": "ê¹ì¢êµ­",
+        "file_name": "í ë¨ì.npz",
+        "feature_path": "./vocal_features/í ë¨ì.npz"
+    },
+    "SN_0287": {
+        "title": "íë² ë ì´ë³",
+        "artist": "ì±ìê²½",
+        "file_name": "íë² ë ì´ë³.npz",
+        "feature_path": "./vocal_features/íë² ë ì´ë³.npz"
+    },
+    "SN_0288": {
+        "title": "íì¨",
+        "artist": "ì´íì´",
+        "file_name": "íì¨.npz",
+        "feature_path": "./vocal_features/íì¨.npz"
+    },
+    "SN_0289": {
+        "title": "íë³µì ì£¼ë¬¸",
+        "artist": "ì»¤í¼ìë",
+        "file_name": "íë³µì ì£¼ë¬¸.npz",
+        "feature_path": "./vocal_features/íë³µì ì£¼ë¬¸.npz"
+    },
+    "SN_0290": {
+        "title": "íë³µíì§ ë§ìì",
+        "artist": "M.C the MAX(ì ì¨ëë§¥ì¤)",
+        "file_name": "íë³µíì§ ë§ìì.npz",
+        "feature_path": "./vocal_features/íë³µíì§ ë§ìì.npz"
+    },
+    "SN_0291": {
+        "title": "í¤ì´ì§ì ë§í´ì",
+        "artist": "ë°ì¬ì ",
+        "file_name": "í¤ì´ì§ì ë§í´ì.npz",
+        "feature_path": "./vocal_features/í¤ì´ì§ì ë§í´ì.npz"
+    },
+    "SN_0292": {
+        "title": "ííë(í¹ì ìë¬¸ë)(ìëµíë¼ 1988 OST)",
+        "artist": "ë°ë³´ë",
+        "file_name": "ííë.npz",
+        "feature_path": "./vocal_features/ííë.npz"
+    },
+    "SN_0293": {
+        "title": "í¸ëììê°",
+        "artist": "íí",
+        "file_name": "í¸ëììê°.npz",
+        "feature_path": "./vocal_features/í¸ëììê°.npz"
+    },
+    "SN_0294": {
+        "title": "íì°",
+        "artist": "ììì",
+        "file_name": "íì°.npz",
+        "feature_path": "./vocal_features/íì°.npz"
+    },
+    "SN_0295": {
+        "title": "íë ¤íì§ ìì ê³ ë°±(ì¬ê¸°ë¡ì´ ìì¬ìí OST)",
+        "artist": "ê·í",
+        "file_name": "íë ¤íì§ ìì ê³ ë°±.npz",
+        "feature_path": "./vocal_features/íë ¤íì§ ìì ê³ ë°±.npz"
+    },
+    "SN_0296": {
+        "title": "íë¤ë¦¬ë ê½ë¤ ììì",
+        "artist": "ì¥ë²ì¤",
+        "file_name": "íë¤ë¦¬ë ê½ë¤ ììì.npz",
+        "feature_path": "./vocal_features/íë¤ë¦¬ë ê½ë¤ ììì.npz"
+    },
+    "SN_0297": {
+        "title": "íí ë¸ë",
+        "artist": "ìì°½ì ",
+        "file_name": "íí ë¸ë.npz",
+        "feature_path": "./vocal_features/íí ë¸ë.npz"
+    },
+    "SN_0298": {
+        "title": "í¬ì¬(êµ­íê½ í¥ê¸° OST)",
+        "artist": "ì±ìê²½",
+        "file_name": "í¬ì¬.npz",
+        "feature_path": "./vocal_features/í¬ì¬.npz"
+    },
+    "SN_0299": {
+        "title": "íí©ë³´ë¨ ì¬ë, ì¬ëë³´ë¨ ë(Feat. ë² ì´ì)",
+        "artist": "ë¸ìì£¼ë¤",
+        "file_name": "íí©ë³´ë¨ ì¬ë, ì¬ëë³´ë¨ ë.npz",
+        "feature_path": "./vocal_features/íí©ë³´ë¨ ì¬ë, ì¬ëë³´ë¨ ë.npz"
+    },
+    "SN_0300": {
+        "title": "D(Half Moon)(Feat. ê°ì½)",
+        "artist": "DEAN(ë)",
+        "file_name": "D(Half moon).npz",
+        "feature_path": "./vocal_features/D(Half moon).npz"
+    },
+    "SN_0301": {
+        "title": "ìíì£¼ìì",
+        "artist": "ë¬ìíë£¨",
+        "file_name": "ìíì£¼ìì.npz",
+        "feature_path": "./vocal_features/ìíì£¼ìì.npz"
+    }
+}

@@ -1,0 +1,40 @@
+services:
+  api:
+    build:
+      context: .
+      target: dev
+    container_name: voicerecom-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./app:/app/app
+      - ./alembic:/app/alembic
+      - ./tests:/app/tests
+      - ./scripts:/app/scripts
+      - ./storage:/app/storage
+      - ./data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:////app/data/voicerecom.db
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: dev
+    env_file:
+      - .env
+    volumes:
+      - ./app:/app/app
+      - ./alembic:/app/alembic
+      - ./tests:/app/tests
+    environment:
+      DATABASE_URL: "sqlite:///:memory:"
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["pytest", "tests/", "-v"]

@@ -1,0 +1,10 @@
+Generic single-database configuration with an async dbapi.
+
+신규 마이그레이션 생성:
+  docker compose run --rm api alembic revision --autogenerate -m "메시지"
+
+마이그레이션 적용:
+  docker compose run --rm api alembic upgrade head
+
+롤백:
+  docker compose run --rm api alembic downgrade -1

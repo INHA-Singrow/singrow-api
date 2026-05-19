@@ -1,0 +1,254 @@
+import io
+
+from app.db.models.challenge import Challenge, ChallengeMode, ChallengeStatus
+from app.db.models.user import User
+
+
+def _fake_mp3(size: int = 4096) -> bytes:
+    """libmagic이 audio/mpeg로 감지하도록 ID3v2 헤더 + MPEG frame sync."""
+    id3 = b"ID3\x04\x00\x00\x00\x00\x00\x00"
+    frame_sync = b"\xff\xfb\x90\x00"
+    pad = b"\x00" * max(0, size - len(id3) - len(frame_sync))
+    return id3 + frame_sync + pad
+
+
+def _post_challenge(client, song_id, headers, *, mode=None, filename="test.mp3"):
+    files = {"voiceFile": (filename, io.BytesIO(_fake_mp3()), "audio/mpeg")}
+    data = {"mode": mode} if mode is not None else None
+    return client.post(
+        f"/api/v1/songs/{song_id}/challenges",
+        headers=headers,
+        files=files,
+        data=data,
+    )
+
+
+# ----- POST /songs/{song_id}/challenges -----
+
+
+def test_create_challenge_requires_auth(client, seeded_songs):
+    res = _post_challenge(client, seeded_songs[0].id, headers={})
+    assert res.status_code == 401
+
+
+def test_create_challenge_song_not_found(client, auth_headers):
+    res = _post_challenge(client, 99999, headers=auth_headers)
+    assert res.status_code == 404
+
+
+def test_create_challenge_missing_file_returns_422(client, seeded_songs, auth_headers):
+    res = client.post(
+        f"/api/v1/songs/{seeded_songs[0].id}/challenges", headers=auth_headers
+    )
+    assert res.status_code == 422
+
+
+def test_create_challenge_invalid_mode(client, seeded_songs, auth_headers):
+    res = _post_challenge(
+        client, seeded_songs[0].id, headers=auth_headers, mode="invalid"
+    )
+    assert res.status_code == 400
+
+
+def test_create_challenge_rejects_text_file(client, seeded_songs, auth_headers):
+    res = client.post(
+        f"/api/v1/songs/{seeded_songs[0].id}/challenges",
+        headers=auth_headers,
+        files={"voiceFile": ("note.txt", io.BytesIO(b"hello"), "text/plain")},
+    )
+    assert res.status_code == 400
+
+
+def test_create_challenge_returns_attempt_one(
+    client, seeded_songs, auth_headers
+):
+    res = _post_challenge(client, seeded_songs[0].id, headers=auth_headers)
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["attempt_no"] == 1
+    assert body["status"] in {"PENDING", "PROCESSING", "COMPLETED"}
+    assert isinstance(body["challenge_id"], int)
+
+
+def test_create_challenge_completes_via_background(
+    client, seeded_songs, auth_headers, db_session
+):
+    res = _post_challenge(client, seeded_songs[0].id, headers=auth_headers)
+    challenge_id = res.json()["challenge_id"]
+    db_session.expire_all()
+    stored = db_session.get(Challenge, challenge_id)
+    assert stored is not None
+    assert stored.status == ChallengeStatus.COMPLETED
+    assert stored.audio_storage_key is None  # 분석 후 즉시 파기
+    assert stored.pitch_score is not None
+    assert stored.total_score is not None
+
+
+def test_create_challenge_increments_attempt_no(client, seeded_songs, auth_headers):
+    song = seeded_songs[0]
+    first = _post_challenge(client, song.id, headers=auth_headers).json()
+    second = _post_challenge(client, song.id, headers=auth_headers).json()
+    third = _post_challenge(client, song.id, headers=auth_headers).json()
+    assert (first["attempt_no"], second["attempt_no"], third["attempt_no"]) == (
+        1,
+        2,
+        3,
+    )
+
+
+def test_create_challenge_updates_last_challenge_id(
+    client, seeded_songs, auth_user, auth_headers, db_session
+):
+    song = seeded_songs[1]
+    res = _post_challenge(client, song.id, headers=auth_headers)
+    cid = res.json()["challenge_id"]
+    db_session.expire_all()
+    user = db_session.get(User, auth_user.id)
+    assert user.last_challenge_id == cid
+    assert user.last_practice_date is not None
+
+
+def test_create_challenge_mode_recording(client, seeded_songs, auth_headers):
+    res = _post_challenge(
+        client, seeded_songs[0].id, headers=auth_headers, mode="recording"
+    )
+    assert res.status_code == 200, res.text
+
+
+# ----- GET /challenges/{id}/status -----
+
+
+def test_status_requires_auth(client):
+    res = client.get("/api/v1/challenges/1/status")
+    assert res.status_code == 401
+
+
+def test_status_not_found(client, auth_headers):
+    res = client.get("/api/v1/challenges/9999/status", headers=auth_headers)
+    assert res.status_code == 404
+
+
+def test_status_other_user_returns_404(
+    client, seeded_songs, auth_headers, db_session
+):
+    other = User(google_sub="other|x", email="other@x.com", nickname="other")
+    db_session.add(other)
+    db_session.flush()
+    ch = Challenge(
+        user_id=other.id,
+        song_id=seeded_songs[0].id,
+        attempt_no=1,
+        status=ChallengeStatus.COMPLETED,
+        mode=ChallengeMode.UPLOAD,
+        progress_percent=100,
+    )
+    db_session.add(ch)
+    db_session.commit()
+
+    res = client.get(f"/api/v1/challenges/{ch.id}/status", headers=auth_headers)
+    assert res.status_code == 404
+
+
+def test_status_after_completion(client, seeded_songs, auth_headers):
+    cid = _post_challenge(client, seeded_songs[0].id, headers=auth_headers).json()[
+        "challenge_id"
+    ]
+    body = client.get(
+        f"/api/v1/challenges/{cid}/status", headers=auth_headers
+    ).json()
+    assert body["status"] == "COMPLETED"
+    assert body["progress_percent"] == 100
+    assert body["fail_reason"] is None
+
+
+# ----- GET /challenges/{id}/feedback -----
+
+
+def test_feedback_requires_auth(client):
+    res = client.get("/api/v1/challenges/1/feedback")
+    assert res.status_code == 401
+
+
+def test_feedback_returns_scores_and_chart(client, seeded_songs, auth_headers):
+    cid = _post_challenge(client, seeded_songs[0].id, headers=auth_headers).json()[
+        "challenge_id"
+    ]
+    res = client.get(f"/api/v1/challenges/{cid}/feedback", headers=auth_headers)
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["challenge_id"] == cid
+    assert body["attempt_no"] == 1
+    for k in ("pitch", "rhythm", "breath", "total"):
+        assert body["scores"][k] > 0
+    assert body["feedback"]["summary"]
+    assert len(body["chart_data"]) > 0
+    point = body["chart_data"][0]
+    assert set(point.keys()) == {"t", "pitch_diff", "rhythm_diff", "breath_energy"}
+
+
+def test_feedback_no_previous_comparison_on_first_attempt(
+    client, seeded_songs, auth_headers
+):
+    cid = _post_challenge(client, seeded_songs[0].id, headers=auth_headers).json()[
+        "challenge_id"
+    ]
+    body = client.get(
+        f"/api/v1/challenges/{cid}/feedback", headers=auth_headers
+    ).json()
+    assert body["previous_comparison"] is None
+
+
+def test_feedback_previous_comparison_on_second_attempt(
+    client, seeded_songs, auth_headers
+):
+    song = seeded_songs[0]
+    first = _post_challenge(client, song.id, headers=auth_headers).json()
+    second = _post_challenge(client, song.id, headers=auth_headers).json()
+    body = client.get(
+        f"/api/v1/challenges/{second['challenge_id']}/feedback",
+        headers=auth_headers,
+    ).json()
+    pc = body["previous_comparison"]
+    assert pc is not None
+    assert pc["previous_challenge_id"] == first["challenge_id"]
+    assert set(pc.keys()) >= {
+        "previous_challenge_id",
+        "pitch_diff",
+        "rhythm_diff",
+        "breath_diff",
+        "total_diff",
+        "improved_areas",
+        "regressed_areas",
+    }
+
+
+def test_feedback_not_completed_returns_409(
+    client, seeded_songs, auth_user, auth_headers, db_session
+):
+    ch = Challenge(
+        user_id=auth_user.id,
+        song_id=seeded_songs[0].id,
+        attempt_no=1,
+        status=ChallengeStatus.PROCESSING,
+        mode=ChallengeMode.UPLOAD,
+        progress_percent=50,
+    )
+    db_session.add(ch)
+    db_session.commit()
+    res = client.get(f"/api/v1/challenges/{ch.id}/feedback", headers=auth_headers)
+    assert res.status_code == 409
+
+
+def test_feedback_not_found(client, auth_headers):
+    res = client.get("/api/v1/challenges/9999/feedback", headers=auth_headers)
+    assert res.status_code == 404
+
+
+# ----- OpenAPI -----
+
+
+def test_openapi_lists_challenge_routes(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    assert "/api/v1/songs/{song_id}/challenges" in paths
+    assert "/api/v1/challenges/{challenge_id}/status" in paths
+    assert "/api/v1/challenges/{challenge_id}/feedback" in paths

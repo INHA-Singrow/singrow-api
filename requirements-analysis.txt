@@ -1,0 +1,38 @@
+# Analysis engine 의존성 (Phase 1 stub 단계에서는 설치하지 않는다).
+# Dockerfile / requirements.txt 에 아직 반영하지 않은 초안.
+# ANALYSIS_ENGINE_MODE=local 활성화 PR 시점에 multi-stage Dockerfile 에 별도 layer 로 추가 예정.
+#
+# 출처:
+#   app/analysis/vendor/process_vocal_masked_v5.py
+#   app/analysis/vendor/test_match_v27_server_json.py   ← 우선 통합 경로 (server-friendly)
+#   app/analysis/vendor/test_match_v27_range_segments.py ← 참조용 (matplotlib/CSV 출력 버전)
+# pin 은 잠정값. 실측 후 변경한다.
+
+# Audio I/O & feature extraction
+librosa==0.10.2.post1
+numpy>=1.26,<2.0          # librosa 0.10.x 가 numpy 2.x 미지원 케이스가 있어 1.x 로 고정
+scipy>=1.11
+
+# PESTO (neural pitch estimator)
+# PyPI 패키지명: pesto-pitch (import 명은 `pesto`). 실제 설치 가능 버전은 통합 PR 시점에 확정.
+pesto-pitch>=0.1.4
+
+# PyTorch (pesto 가 backend 로 사용). CPU-only wheel 권장.
+# Dockerfile 에서는 --index-url https://download.pytorch.org/whl/cpu 로 분리 설치 검토.
+torch>=2.2,<2.5
+
+# matplotlib: 서버 통합 경로(test_match_v27_server_json.py)에서는 import 자체가 제거되어 불필요.
+#   - 구버전 vendor(test_match_v27_range_segments.py)는 module top-level 에서 `import matplotlib.pyplot as plt` 를 수행 → 서버에서 호출하지 않음
+#   - 따라서 multi-stage Dockerfile analysis stage 에 matplotlib 를 설치하지 않아도 server_json 진입점만 import 하면 정상 동작
+# 결정: 운영 컨테이너에는 matplotlib 미포함. 약 60MB 컨테이너 사이즈 절감.
+# (matplotlib 가 필요해질 경우 — 가령 차트를 서버 사이드 PNG 로 굽는 기능 추가 — 이 행을 활성화)
+# matplotlib>=3.8
+
+# csv 는 stdlib 이므로 별도 의존성 불필요.
+# server_json 의 _write_debug_csv 는 정의만 있고 호출되지 않음 (dead code). 운영에서 무영향.
+
+# yt-dlp / spleeter 는 process_vocal_masked_v5.auto_pipeline() 전용 = 가이드 npz 사전 생성 도구.
+# 운영 컨테이너에서는 절대 호출하지 않는다. 가이드 npz 는 외부에서 미리 생성해 S3/로컬에 적재.
+# 따라서 서버 requirements 에 포함하지 않는다.
+# spleeter==2.3.2
+# yt-dlp>=2024.3.10

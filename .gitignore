@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Databases (local SQLite)
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Build / dist
+build/
+dist/
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# Temporary upload directory (음성 파일 분석 후 즉시 파기 정책)
+temp_uploads/
+storage/local/
+
+# Local SQLite data dir (Docker bind mount)
+data/
+
+# 음원 / 저작권 자산 — singrow-backend (downstream fork) 통합 시 실수 방지
+*.m4a
+*.wav
+*.flac
+*.mp3
+test_set.zip
+VoiceRecom.zip
+
+# 분석 캐시 (singrow 스타일)
+vocal_db/
+pretrained_models/

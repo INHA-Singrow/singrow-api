@@ -1,0 +1,41 @@
+# 운영용 compose. dev 의존성/tests 마운트 없음.
+# 사용:
+#   cd /Users/hi_flora/voicerecom-backend
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# 전제:
+# - .env 파일이 같은 디렉토리에 있고 운영 값으로 채워져 있어야 한다.
+# - .env 는 .gitignore/.dockerignore 양쪽에 포함되어 있다.
+# - Phase 2 RDS 이관 전까지는 ./data/ 볼륨이 SQLite 파일을 보관한다.
+
+services:
+  api:
+    build:
+      context: .
+      target: prod
+    image: voicerecom-api:prod
+    container_name: voicerecom-api
+    restart: unless-stopped
+    # 운영 EC2에서 nginx 같은 리버스 프록시를 앞에 두면
+    # "127.0.0.1:8000:8000" 으로 바꿔 외부 직노출을 차단한다.
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # 컨테이너 내부 경로에 SQLite 파일 유지 (호스트 ./data 에 bind mount)
+      - DATABASE_URL=sqlite:////app/data/voicerecom.db
+    volumes:
+      - ./data:/app/data
+      - ./storage:/app/storage
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 2
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
