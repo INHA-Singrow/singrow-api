@@ -1,6 +1,6 @@
-# VoiceRecom Backend
+# Singrow Backend
 
-VoiceRecom 한 곡 완창 챌린지 서비스의 FastAPI 백엔드.
+Singrow 한 곡 완창 챌린지 서비스의 FastAPI 백엔드.
 
 ## 빠른 시작
 

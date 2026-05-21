@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "production", "test"] = "development"
     app_port: int = 8000
-    app_name: str = "VoiceRecom"
+    app_name: str = "Singrow"
 
     database_url: str = "sqlite:///./voicerecom.db"
 

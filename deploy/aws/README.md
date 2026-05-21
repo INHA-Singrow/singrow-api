@@ -1,4 +1,4 @@
-# VoiceRecom AWS 인프라 가이드
+# Singrow AWS 인프라 가이드
 
 EC2 단일 인스턴스 위에서 docker compose 로 백엔드를 운영하기 위한 AWS 측 설정.
 실제 자격증명, 비밀번호, key/secret 은 이 문서나 코드 어디에도 기록하지 않는다.

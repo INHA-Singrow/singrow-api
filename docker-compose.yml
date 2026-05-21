@@ -3,7 +3,7 @@ services:
     build:
       context: .
       target: dev
-    container_name: voicerecom-api
+    container_name: singrow-api
     ports:
       - "8000:8000"
     env_file:

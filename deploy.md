@@ -1,4 +1,4 @@
-# VoiceRecom 백엔드 EC2 배포 문서
+# Singrow 백엔드 EC2 배포 문서
 
 운영용 FastAPI 백엔드를 단일 EC2 인스턴스 위에서 Docker compose 로 띄우는 절차다.
 Phase 1 기준이며 다음 전제를 따른다.
@@ -66,8 +66,8 @@ Ubuntu 22.04 기준은 Docker 공식 apt repo 추가 후 동일 패키지 설치
 git 사용 가능 시:
 
 ```bash
-sudo mkdir -p /opt/voicerecom && sudo chown $USER:$USER /opt/voicerecom
-cd /opt/voicerecom
+sudo mkdir -p /opt/singrow && sudo chown $USER:$USER /opt/singrow
+cd /opt/singrow
 git clone <repo-url> backend
 cd backend
 ```
@@ -80,7 +80,7 @@ cd /Users/hi_flora/voicerecom-backend
 rsync -avz \
   --exclude '.git' --exclude '.venv' --exclude 'data' \
   --exclude 'storage' --exclude '__pycache__' --exclude '.env' \
-  ./ ec2-user@<EC2_PUBLIC_DNS>:/opt/voicerecom/backend/
+  ./ ec2-user@<EC2_PUBLIC_DNS>:/opt/singrow/backend/
 ```
 
 ---
@@ -90,7 +90,7 @@ rsync -avz \
 `.env.example` 을 복사 후 운영 값으로 채운다. **실제 값은 어떤 곳에도 커밋하지 않는다.**
 
 ```bash
-cd /opt/voicerecom/backend
+cd /opt/singrow/backend
 cp .env.example .env
 chmod 600 .env
 nano .env   # 또는 vim
@@ -128,7 +128,7 @@ nano .env   # 또는 vim
 ## 5. 컨테이너 기동
 
 ```bash
-cd /opt/voicerecom/backend
+cd /opt/singrow/backend
 
 # 빌드 + 백그라운드 기동
 docker compose -f docker-compose.prod.yml up -d --build
@@ -148,7 +148,7 @@ docker compose -f docker-compose.prod.yml ps
 ```bash
 # 내부 헬스 (EC2 안에서)
 curl -fsS http://localhost:8000/api/v1/health
-# 기대 응답: {"status":"ok","app":"VoiceRecom"}
+# 기대 응답: {"status":"ok","app":"Singrow"}
 
 # OpenAPI 라우트 노출 수 (14개 이상 기대)
 curl -s http://localhost:8000/openapi.json \
@@ -186,7 +186,7 @@ CloudWatch Logs 연동은 Phase 2 에서 awslogs 드라이버 또는 CW agent �
 코드만 갱신 후 재기동:
 
 ```bash
-cd /opt/voicerecom/backend
+cd /opt/singrow/backend
 git pull   # 또는 rsync 재실행
 
 docker compose -f docker-compose.prod.yml up -d --build
@@ -217,7 +217,7 @@ DB 파일은 `./data/voicerecom.db` 에 그대로 남는다.
 | `OperationalError: unable to open database file` | `./data/` 디렉토리 권한 확인 (`appuser` uid 1000 이 쓰기 가능해야 함) |
 | `FEEDBACK_ENGINE_MODE=gemini` 인데 stub 텍스트만 나옴 | `docker compose logs api` 에서 `Gemini feedback failed` 경고 확인. `GEMINI_API_KEY` 유효성, 네트워크 egress 점검 |
 | Swagger 가 안 열림 | 보안그룹 8000 포트, 내 IP 매칭 여부 확인 |
-| 컨테이너가 `unhealthy` 표시 | `docker inspect voicerecom-api --format '{{json .State.Health}}'` 으로 마지막 5회 헬스체크 로그 확인 |
+| 컨테이너가 `unhealthy` 표시 | `docker inspect singrow-api --format '{{json .State.Health}}'` 으로 마지막 5회 헬스체크 로그 확인 |
 
 ---
 

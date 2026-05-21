@@ -13,8 +13,8 @@ services:
     build:
       context: .
       target: prod
-    image: voicerecom-api:prod
-    container_name: voicerecom-api
+    image: singrow-api:prod
+    container_name: singrow-api
     restart: unless-stopped
     # 운영 EC2에서 nginx 같은 리버스 프록시를 앞에 두면
     # "127.0.0.1:8000:8000" 으로 바꿔 외부 직노출을 차단한다.
