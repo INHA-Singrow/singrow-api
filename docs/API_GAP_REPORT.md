@@ -4,7 +4,17 @@
 
 ## 핵심 결론
 
-현재 가장 큰 gap은 Swagger 정리 문제가 아니라, 프론트 구현이 아직 API 연동을 시작하지 않았다는 점이다. `singrow-api`는 핵심 API 15개를 제공하지만 `singrow-frontend`에서 호출하는 API가 0개라 실제 화면 요구와 response key 일치 여부를 코드로 검증할 수 없다.
+현재 가장 큰 gap은 Swagger 정리 문제가 아니라, 프론트 구현이 아직 API 연동을 시작하지 않았다는 점이다. 운영/ngrok Swagger 기준 `singrow-api`는 핵심 API 15개를 제공하지만 `singrow-frontend`에서 호출하는 API가 0개라 실제 화면 요구와 response key 일치 여부를 코드로 검증할 수 없다.
+
+Swagger `/openapi.json` 재검증 결과:
+
+| 항목 | 결과 |
+| --- | ---: |
+| Swagger 기준 전체 API | 15개 |
+| 기존 문서와 일치한 API | 15개 |
+| Swagger에는 있는데 문서에 없던 API | 0개 |
+| 문서에는 있으나 Swagger에는 없는 `singrow-api` API | 0개 |
+| Swagger 미노출이지만 코드 기준 참고로 남길 API | `singrow-backend` 독립 endpoint 8개 |
 
 ## 프론트에는 있는데 백엔드/API에 없는 API
 
@@ -48,7 +58,7 @@
 
 | 기능 | `singrow-api` | `singrow-backend` | 문제 |
 | --- | --- | --- | --- |
-| 챌린지/분석 업로드 파일 | `voiceFile` | `audio` | 프론트가 어떤 서버를 호출하는지에 따라 field명이 달라짐 |
+| 챌린지/분석 업로드 파일 | Swagger 기준 `voice_file` | `audio` | 프론트가 어떤 서버를 호출하는지에 따라 field명이 달라짐. 기존 코드 alias 의도였던 `voiceFile`도 실제 요청 테스트 필요 |
 | 분석 대상 노래 id | path `song_id` int | form `songId` string | id 위치와 타입이 다름 |
 | 노래 검색 query | `q` | `query` 또는 `q` | backend 파일마다 다름 |
 | 노래 상세 id | int DB id | string `songId` | 데이터 모델 합의 필요 |
@@ -76,10 +86,11 @@
 
 ## Google OAuth redirect/token 전달 방식 불명확
 
-현재 백엔드 구현은 명확하다.
+Swagger와 코드 기준을 함께 보면 현재 백엔드 의도는 명확하지만, Swagger 문서 표현은 redirect/token 전달을 충분히 설명하지 못한다.
 
 - 로그인 시작: `GET /api/v1/oauth2/authorization/google`
 - callback: `GET /api/v1/oauth2/callback/google`
+- Swagger response: 두 endpoint 모두 `200` 빈 schema
 - 성공 redirect: `FRONTEND_REDIRECT_URL#token=...&token_type=bearer&expires_in=...`
 - 기본 프론트 redirect: `http://localhost:8080/auth/callback`
 - access token: 발급함.
@@ -116,13 +127,17 @@
 
 ## Swagger 문서에는 있지만 프론트와 맞지 않는 부분
 
-OpenAPI를 실행 환경에서 재생성하지 못해 Swagger 실제 UI와 비교하지 못했다. 코드 기준으로는 `/openapi.json`에 라우터가 노출되도록 테스트가 작성되어 있다.
+운영/ngrok `/openapi.json` 기준으로 Swagger를 확인했다. endpoint 목록은 기존 문서와 일치하지만, 프론트 연동 관점에서 아래 항목은 보완이 필요하다.
 
-추가 확인 필요:
+| 항목 | Swagger 기준 | 문제 |
+| --- | --- | --- |
+| OAuth 시작/callback response | `200` 빈 schema | 실제 동작은 redirect라 프론트가 response body를 기대하면 안 됨 |
+| 추천 업로드 field | `voice_file` | 기존 문서/코드 alias 의도 `voiceFile`과 다름 |
+| 챌린지 업로드 field | `voice_file`, `mode` | 프론트 FormData key를 무엇으로 보낼지 실제 테스트 필요 |
+| 인증 scheme | `HTTPBearer` | 프론트 공통 client에서 Bearer header 적용 필요 |
+| 실패 response | 대부분 `422`만 Swagger에 명시 | 코드상 400/401/404/409/503도 처리해야 함 |
 
-- FastAPI 의존성 설치 후 `/openapi.json` 생성.
-- Swagger에서 multipart field alias `voiceFile`이 정확히 표시되는지 확인.
-- OAuth callback의 실제 response가 302 redirect라 schema 문서와 프론트 기대가 어긋나지 않는지 확인.
+Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에는 있지만 Swagger에 없는 `singrow-api` API도 없다. 단, `singrow-backend` 독립 endpoint 8개는 별도 앱 기준이라 `singrow-api` Swagger에는 미노출이다.
 
 ## 프론트 화면에서 필요한데 API 응답에 없는 값
 
@@ -155,7 +170,7 @@ OpenAPI를 실행 환경에서 재생성하지 못해 Swagger 실제 UI와 비�
 2. 로그인 성공 redirect URL은 `localhost:8080/auth/callback`이 맞는지.
 3. 프론트 baseURL env 이름과 값은 무엇인지.
 4. CORS에 Vite dev origin `5173`을 넣어야 하는지.
-5. 챌린지 생성/업로드 field명은 `voiceFile`로 확정할지.
+5. Swagger 기준 업로드 field명 `voice_file`을 사용할지, 코드 alias 의도 `voiceFile`을 맞출지 실제 요청으로 확인할지.
 6. 분석 상태 조회 polling interval과 실패 UI를 어떻게 할지.
 7. 분석 결과 조회 endpoint를 `/feedback`으로 쓸지 `/result` alias가 필요한지.
 8. 피드백 response key가 화면 문구와 맞는지.

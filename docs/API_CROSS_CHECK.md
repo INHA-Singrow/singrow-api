@@ -5,11 +5,13 @@
 ## 요약
 
 - 프론트 실제 API 호출: 0개.
-- `singrow-api` 구현 API: 15개.
+- Swagger 기준 `singrow-api` API: 15개.
 - `singrow-backend` 독립 FastAPI endpoint: 8개.
 - 프론트 실제 호출 기준 일치 API: 0개.
 - 프론트 실제 호출 기준 누락 API: 0개. 단, 이는 프론트 호출부가 없어서 비교 대상이 없다는 의미다.
 - 제품 핵심 기능 기준으로는 프론트 구현이 전반적으로 비어 있고, 백엔드/API 구현과 연결되지 않았다.
+
+Swagger `/openapi.json` 재검증 결과 기존 문서의 `singrow-api` endpoint 15개와 모두 일치했다. 새로 추가된 Swagger API는 없고, 문서에 있던 `singrow-api` API 중 Swagger 미노출 API도 없다.
 
 ## 레포별 역할 대조
 
@@ -30,9 +32,9 @@
 | 사용자 통계 | 없음 | 추가 확인 필요 | Bearer token | 통계 key | `GET /api/v1/user/stats` | `total_challenges`, `total_practice_time_sec`, `mastered_songs_count`, `attempting_songs_count`, `current_streak_days`, `best_total_score`, `average_total_score` | 비교 불가 | 프론트 호출 없음. practice time은 항상 0 | frontend/api |
 | 노래 목록/검색 | 없음 | 추가 확인 필요 | `q`, `page`, `size` | `items`, `pagination` | `GET /api/v1/songs` | `items`, `pagination` | 비교 불가 | 프론트 호출 없음 | frontend |
 | 노래 상세 | 없음 | 추가 확인 필요 | `song_id` | `sections` 포함 song detail | `GET /api/v1/songs/{song_id}` | `id`, `title`, `artist`, `youtube_url`, `duration_sec`, `genre`, `sections` | 비교 불가 | 프론트 호출 없음 | frontend |
-| 노래 추천 | 없음 | 추가 확인 필요 | multipart `voiceFile` | `items`, `method` | `POST /api/v1/songs/recommend` | `items`, `method` | 비교 불가 | 백엔드 추천은 stub. 인증 불필요 | frontend/api |
+| 노래 추천 | 없음 | 추가 확인 필요 | multipart `voice_file` | `items`, `method` | `POST /api/v1/songs/recommend` | `items`, `method` | 비교 불가 | Swagger 기준 field는 `voice_file`. 백엔드 추천은 stub. 인증 불필요 | frontend/api |
 | 마지막 연습곡 | 없음 | 추가 확인 필요 | Bearer token | `song`, `last_challenge_id` | `GET /api/v1/songs/last-practice` | `song`, `last_challenge_id` | 비교 불가 | 프론트 호출 없음 | frontend |
-| 챌린지 생성/업로드 | 없음 | 추가 확인 필요 | multipart `voiceFile`, `mode` | `challenge_id`, `status`, `attempt_no` | `POST /api/v1/songs/{song_id}/challenges` | `challenge_id`, `status`, `attempt_no` | 비교 불가 | 프론트 호출 없음. field명 합의 필요 | frontend |
+| 챌린지 생성/업로드 | 없음 | 추가 확인 필요 | multipart `voice_file`, `mode` | `challenge_id`, `status`, `attempt_no` | `POST /api/v1/songs/{song_id}/challenges` | `challenge_id`, `status`, `attempt_no` | 비교 불가 | Swagger 기준 field는 `voice_file`. 코드 alias 의도 `voiceFile`과 실제 노출값 확인 필요 | frontend/api |
 | 분석 상태 조회 | 없음 | 추가 확인 필요 | `challenge_id` | `status`, `progress_percent`, `step_message`, `fail_reason` | `GET /api/v1/challenges/{challenge_id}/status` | 동일 | 비교 불가 | 프론트 polling 없음 | frontend |
 | 분석 결과 조회 | 없음 | 추가 확인 필요 | `challenge_id` | `scores`, `feedback`, `chart_data` | `GET /api/v1/challenges/{challenge_id}/feedback` | `scores`, `feedback`, `chart_data`, `previous_comparison` | 비교 불가 | endpoint 이름은 `feedback`. `/result` 없음 | frontend/확인필요 |
 | 피드백 조회 | 없음 | 추가 확인 필요 | `challenge_id` | `summary`, 영역별 피드백 | `GET /api/v1/challenges/{challenge_id}/feedback` | `feedback.summary`, `feedback.pitch`, `feedback.rhythm`, `feedback.breath` | 비교 불가 | Gemini 원천 key와 API 응답 key가 다름 | frontend/api |
@@ -45,8 +47,8 @@
 | 항목 | 프론트 구현 | `singrow-api` 구현 | 일치 여부 | 메모 |
 | --- | --- | --- | --- | --- |
 | 로그인 버튼 호출 endpoint | 없음 | `GET /api/v1/oauth2/authorization/google` | 불일치 | 프론트 구현 필요 |
-| OAuth 시작 endpoint | 없음 | `/api/v1/oauth2/authorization/google` | 백엔드만 존재 | Google 설정 없으면 503 |
-| Google callback endpoint | 없음 | `/api/v1/oauth2/callback/google` | 백엔드만 존재 | Google에서 호출 |
+| OAuth 시작 endpoint | 없음 | `/api/v1/oauth2/authorization/google` | 백엔드만 존재 | Swagger response는 `200` 빈 schema, 코드 기준 redirect |
+| Google callback endpoint | 없음 | `/api/v1/oauth2/callback/google` | 백엔드만 존재 | Swagger response는 `200` 빈 schema, 코드 기준 프론트 redirect |
 | 로그인 성공 redirect URL | 없음 | `FRONTEND_REDIRECT_URL`, 기본 `http://localhost:8080/auth/callback` | 불일치 | 프론트 route 없음 |
 | access token 발급 | 없음 | 있음, JWT | 백엔드만 존재 | `sub=user.id`, `email`, `iat`, `exp`, `iss` |
 | refresh token 발급 | 없음 | 없음 | 없음 | refresh flow 필요 여부 확인 |
@@ -63,7 +65,7 @@
 | 노래 상세 | `GET /api/v1/songs/{song_id}` | `GET /songs/{song_id}` in `song_search_api.py` | 중복이나 id 형식/response key 다름 |
 | 노래 추천 | `POST /api/v1/songs/recommend`, stub | README/`compare.py` MFCC 추천 로직 | `singrow-api` 추천은 실제 분석 미연결 |
 | 챌린지 생성 | `POST /api/v1/songs/{song_id}/challenges` | 없음 | `singrow-api`에만 있음 |
-| 음성 파일 업로드 | 챌린지 생성에서 `voiceFile` | `POST /analysis`에서 `audio` | field명/flow 다름 |
+| 음성 파일 업로드 | Swagger 기준 챌린지 생성에서 `voice_file` | `POST /analysis`에서 `audio` | field명/flow 다름. 코드 alias 의도 `voiceFile`도 확인 필요 |
 | 분석 상태 조회 | `GET /api/v1/challenges/{id}/status` | 없음 | `singrow-api`에만 있음 |
 | 분석 결과 조회 | `GET /api/v1/challenges/{id}/feedback` | `POST /analysis` 즉시 결과 | flow 다름. API 서버는 비동기-like 저장 후 조회 |
 | 피드백 생성/조회 | 저장된 feedback 조회. Gemini 모드는 service 내부 | `POST /feedback/gemini` | 독립 endpoint는 `singrow-api`에 외부 노출되지 않음 |
@@ -76,8 +78,19 @@
 
 프론트 호출부가 없으므로 아래 23개 endpoint가 모두 프론트 미사용 상태다.
 
-- `singrow-api` 15개 전체.
+- `singrow-api` Swagger 15개 전체.
 - `singrow-backend` 독립 endpoint 8개 전체.
+
+## Swagger 대조 결과
+
+| 항목 | 결과 |
+| --- | ---: |
+| Swagger 기준 전체 API | 15개 |
+| 기존 문서와 일치한 API | 15개 |
+| Swagger에는 있는데 문서에 없던 API | 0개 |
+| 문서에는 있으나 Swagger에는 없는 `singrow-api` API | 0개 |
+| 코드 기준 참고로 남긴 Swagger 미노출 API | `singrow-backend` 독립 endpoint 8개 |
+| request/response 보정 항목 | multipart `voice_file`, OAuth `200 {}` vs runtime redirect |
 
 ## 오늘 바로 확인해야 할 핵심 이슈
 
@@ -86,8 +99,8 @@
 3. 프론트 token 저장/Authorization header 로직이 없다.
 4. 사용자 기본 정보 API가 없다.
 5. 노래 추천은 stub이라 실제 음성 기반 추천이라고 보기 어렵다.
-6. 챌린지 업로드와 standalone 분석 API의 field명이 `voiceFile` vs `audio`로 다르다.
+6. 챌린지 업로드와 standalone 분석 API의 field명이 Swagger 기준 `voice_file` vs backend `audio`로 다르다. 코드 alias 의도 `voiceFile`도 확인 필요하다.
 7. 분석 결과 endpoint 명칭과 화면 요구의 `result/analysis/feedback` 용어를 합의해야 한다.
 8. history, feedback, stats response key를 UI 디자인과 다시 맞춰야 한다.
 9. `singrow-backend` Dockerfile이 `mainAPI.py:app`을 실행하지만 해당 파일은 확인되지 않는다.
-10. OpenAPI schema 재생성을 의존성 설치 후 다시 수행해야 한다.
+10. Swagger 기준으로는 endpoint 15개가 확인됐지만, OAuth redirect와 multipart field명은 실제 브라우저/FormData 요청으로 한 번 더 확인해야 한다.

@@ -10,19 +10,25 @@
 
 ## OpenAPI 검증
 
-서버 실행 없이 `app.openapi()` 생성을 시도했으나 로컬 Python 환경에 `fastapi` 패키지가 없어 실패했다.
+운영/ngrok Swagger의 `/openapi.json` 전체 내용을 기준으로 재검증했다.
 
-```text
-ModuleNotFoundError: No module named 'fastapi'
-```
+| 항목 | 결과 |
+| --- | ---: |
+| Swagger 기준 `singrow-api` endpoint | 15개 |
+| 기존 문서와 일치한 endpoint | 15개 |
+| Swagger에는 있는데 기존 문서에 없던 endpoint | 0개 |
+| 기존 문서에는 있으나 Swagger에는 없는 `singrow-api` endpoint | 0개 |
+| Swagger schema 기준 보정 필요 항목 | multipart field명, OAuth response schema 표기 |
 
-따라서 본 문서는 `app/routers`, `app/schemas`, `app/services`, `tests` 코드 기준으로 작성했다. FastAPI 의존성 설치 후 `/openapi.json`으로 재검증 필요.
+주의: `singrow-backend`의 독립 FastAPI endpoint 8개는 `singrow-api` Swagger에 포함되지 않는다. 이 문서 하단에는 관계 파악용으로만 남기며, `singrow-api` 운영 Swagger 기준 API 개수에는 포함하지 않는다.
 
 ## 공통 설정
 
 | 항목 | 값 |
 | --- | --- |
 | FastAPI app | `app/main.py` |
+| OpenAPI title | `Singrow` |
+| OpenAPI version | `0.1.0` |
 | API prefix | `/api/v1` |
 | Swagger URL | `/docs` |
 | ReDoc URL | `/redoc` |
@@ -34,6 +40,8 @@ ModuleNotFoundError: No module named 'fastapi'
 | token 전달 방식 | redirect URL fragment: `#token=...&token_type=bearer&expires_in=...` |
 
 ## 공통 에러
+
+Swagger에는 대부분 `200`과 `422 Validation Error`만 명시되어 있다. 아래 `400`, `401`, `404`, `409`, `503`은 코드/테스트 기준으로 확인된 런타임 에러다.
 
 | 상황 | Status | 응답 |
 | --- | --- | --- |
@@ -49,7 +57,7 @@ ModuleNotFoundError: No module named 'fastapi'
 
 ## Endpoint 목록
 
-`singrow-api`에서 확인된 API는 15개다.
+Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
 
 | Method | Endpoint | 인증 | 기능 |
 | --- | --- | --- | --- |
@@ -69,6 +77,17 @@ ModuleNotFoundError: No module named 'fastapi'
 | GET | `/api/v1/history/songs/{song_id}/scores` | Yes | 특정 곡의 점수 시계열 |
 | GET | `/api/v1/user/stats` | Yes | 마이페이지 사용자 통계 |
 
+## Swagger 비교 결과
+
+| 구분 | endpoint | 결과 |
+| --- | --- | --- |
+| 기존 문서와 Swagger 모두 존재 | 15개 전체 | 일치 |
+| Swagger에는 있는데 문서에 없던 API | 없음 | 추가 없음 |
+| 문서에는 있는데 Swagger에는 없는 `singrow-api` API | 없음 | 없음 |
+| 코드/문서에는 있으나 Swagger에 없는 참고 API | `singrow-backend` 독립 endpoint 8개 | `singrow-api` Swagger 미노출, 별도 앱 기준 |
+| Swagger 기준 request body 보정 | `/api/v1/songs/recommend`, `/api/v1/songs/{song_id}/challenges` | multipart file field가 `voice_file`로 노출됨 |
+| Swagger 기준 OAuth 보정 | OAuth 시작/callback | Swagger response는 `200` 빈 schema이나 코드상 redirect flow |
+
 ## 상세 명세
 
 ### GET `/api/v1/health`
@@ -76,12 +95,13 @@ ModuleNotFoundError: No module named 'fastapi'
 - 설명: 서버 상태 확인.
 - 인증: 불필요.
 - Request: 없음.
+- Swagger response schema: `additionalProperties: string`인 generic object.
 - Response:
 
 ```json
 {
   "status": "ok",
-  "app": "VoiceRecom",
+  "app": "Singrow",
   "env": "development"
 }
 ```
@@ -91,7 +111,9 @@ ModuleNotFoundError: No module named 'fastapi'
 - 설명: Google OAuth authorization flow 시작.
 - 인증: 불필요.
 - Request: 없음.
+- Swagger response: `200`, schema `{}`.
 - 동작: `authlib`의 `authorize_redirect`로 `GOOGLE_REDIRECT_URI`에 callback을 받도록 Google 로그인 페이지로 redirect.
+- 검증 결과: Swagger는 redirect response를 명확히 표현하지 않고 빈 JSON schema처럼 노출한다. 코드 기준 실제 동작은 브라우저 redirect다.
 - 실패:
   - `503`: `GOOGLE_CLIENT_ID` 또는 `GOOGLE_CLIENT_SECRET` 미설정.
 - 프론트 사용 key: response body가 아니라 브라우저 redirect.
@@ -101,12 +123,14 @@ ModuleNotFoundError: No module named 'fastapi'
 - 설명: Google OAuth callback 처리 후 서비스 JWT 발급.
 - 인증: 불필요.
 - Query parameter: Google OAuth가 전달하는 `code`, `state` 등. 코드에서 직접 schema로 선언하지 않음.
+- Swagger response: `200`, schema `{}`.
 - 동작:
   - Google access token 교환.
   - Google userinfo에서 `sub`, `email`, `name`, `picture`, `email_verified` 추출.
   - `users` 테이블 upsert.
   - 서비스 access token 생성.
   - `FRONTEND_REDIRECT_URL#token=...&token_type=bearer&expires_in=...`로 302 redirect.
+- 검증 결과: Swagger에는 fragment token schema가 나타나지 않는다. redirect/token 전달 방식은 코드 기준 설명과 일치한다.
 - 성공 전달 위치: URL fragment.
 - 성공 전달 key: `token`, `token_type`, `expires_in`.
 - refresh token: 코드 기준 발급/저장 없음.
@@ -120,6 +144,7 @@ ModuleNotFoundError: No module named 'fastapi'
 - 인증: 필요.
 - Header: `Authorization: Bearer <token>`.
 - Request body: 없음.
+- Swagger response schema: `object<string, string>`.
 - Response:
 
 ```json
@@ -200,7 +225,9 @@ ModuleNotFoundError: No module named 'fastapi'
 
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| `voiceFile` | file | Yes | 추천용 음성 파일 |
+| `voice_file` | file | Yes | 추천용 음성 파일. Swagger schema 기준 field명 |
+
+Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `voiceFile`로 적었으나, 제공된 OpenAPI schema는 `voice_file`을 required field로 노출한다. 실제 프론트 구현 전 Swagger UI에서 업로드 field명을 다시 확인해야 한다.
 
 - Response:
 
@@ -221,7 +248,7 @@ ModuleNotFoundError: No module named 'fastapi'
 ```
 
 - 실패:
-  - `422`: `voiceFile` 누락.
+  - `422`: `voice_file` 누락 또는 validation error.
 
 ### GET `/api/v1/songs/{song_id}`
 
@@ -273,8 +300,10 @@ ModuleNotFoundError: No module named 'fastapi'
 
 | 이름 | 타입 | 필수 | 기본값 | 설명 |
 | --- | --- | --- | --- | --- |
-| `voiceFile` | file | Yes | 없음 | 업로드 음성 파일. alias가 `voiceFile`임 |
+| `voice_file` | file | Yes | 없음 | 업로드 음성 파일. Swagger schema 기준 field명 |
 | `mode` | string | No | `upload` | `upload` 또는 `recording` |
+
+Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `voiceFile`로 적었으나, 제공된 OpenAPI schema의 `Body_create_challenge...`는 required property를 `voice_file`로 노출한다. `singrow-backend` 독립 분석 API는 `audio`를 쓰므로, 프론트 업로드 field명은 운영 Swagger 기준 `voice_file`로 우선 맞추되 실제 multipart 요청 테스트가 필요하다.
 
 - Response:
 
@@ -295,7 +324,7 @@ ModuleNotFoundError: No module named 'fastapi'
   - `401`: 인증 없음/오류.
   - `404`: song 없음.
   - `400`: 지원하지 않는 `mode`, 유효하지 않은 오디오 파일.
-  - `422`: 파일 누락.
+  - `422`: `voice_file` 누락 또는 validation error.
 
 ### GET `/api/v1/challenges/{challenge_id}/status`
 
@@ -536,8 +565,17 @@ ModuleNotFoundError: No module named 'fastapi'
 3. OAuth 성공 redirect 기본값이 `http://localhost:8080/auth/callback`인데 프론트에 해당 route가 없다.
 4. JWT는 URL fragment `token`으로 전달되지만 프론트 저장/읽기 로직이 없다.
 5. refresh token 발급/저장/재발급 API가 없다.
-6. 챌린지 생성은 `voiceFile` multipart를 기대한다. 프론트 업로드 field명 합의가 필요하다.
+6. Swagger 기준 챌린지 생성/추천 업로드 field는 `voice_file`이다. 코드 alias 의도였던 `voiceFile`, `singrow-backend`의 `audio`와 불일치하므로 실제 요청 테스트가 필요하다.
 7. 분석 결과 조회는 `/feedback`이며 별도 `/result` endpoint는 없다.
 8. 피드백 key는 `feedback.summary/pitch/rhythm/breath`이고 Gemini 원천 key `overallFeedback` 등과 다르다.
 9. history key는 `items`, `pagination`, nested `song`, `scores` 구조다. 화면 요구와 비교 필요.
 10. `singrow-backend`의 독립 API들과 `singrow-api`의 통합 endpoint 중 어느 것을 프론트가 바라볼지 결정해야 한다.
+
+## Swagger 검증 후 변경사항
+
+1. 운영/ngrok `/openapi.json` 기준 전체 API 15개가 기존 `singrow-api` 문서의 15개와 일치함을 확인했다.
+2. 새로 추가된 Swagger endpoint는 없다.
+3. 문서에는 있으나 Swagger에는 없는 `singrow-api` endpoint도 없다.
+4. `singrow-backend` 독립 endpoint 8개는 코드 기준 참고 항목이며 `singrow-api` Swagger에는 미노출이다.
+5. multipart request body field를 Swagger 기준 `voice_file`로 보정했다.
+6. OAuth endpoint는 Swagger상 `200` 빈 schema로 보이나, 코드 기준 실제 동작은 Google/프론트 redirect 및 URL fragment token 전달이다.

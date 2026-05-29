@@ -6,6 +6,8 @@
 
 `singrow-frontend`는 현재 Vite React 템플릿 수준이다. API 호출부, 라우팅, 화면별 기능 구현, 로그인 callback 처리, token 저장 로직이 없다.
 
+운영/ngrok Swagger `/openapi.json` 기준으로 `singrow-api` endpoint 15개를 재검증했고, 기존 문서의 endpoint 목록과 모두 일치했다. 프론트 연동 관점에서 새로 보정해야 할 핵심은 multipart 업로드 field가 Swagger에는 `voice_file`로 노출된다는 점이다.
+
 확인 파일:
 
 - `src/App.tsx`: `<div>zz</div>`만 렌더링.
@@ -57,9 +59,9 @@
 | 사용자 통계 | 추가 확인 필요 | GET | `/api/v1/user/stats` | 없음 | `total_challenges`, `total_practice_time_sec`, `mastered_songs_count`, `attempting_songs_count`, `current_streak_days`, `best_total_score`, `average_total_score` | 마이페이지 통계 카드 | Yes |
 | 노래 목록/검색 | 추가 확인 필요 | GET | `/api/v1/songs?q=&page=&size=` | `q`, `page`, `size` | `items`, `pagination` | 노래 검색/목록 | No |
 | 노래 상세 | 추가 확인 필요 | GET | `/api/v1/songs/{song_id}` | `song_id` | `id`, `title`, `artist`, `youtube_url`, `duration_sec`, `genre`, `sections` | 노래 상세/챌린지 진입 | No |
-| 노래 추천 | 추가 확인 필요 | POST | `/api/v1/songs/recommend` | multipart `voiceFile` | `items`, `method` | 음색 기반 추천 결과 | No |
+| 노래 추천 | 추가 확인 필요 | POST | `/api/v1/songs/recommend` | multipart `voice_file` | `items`, `method` | 음색 기반 추천 결과 | No |
 | 마지막 연습곡 | 추가 확인 필요 | GET | `/api/v1/songs/last-practice` | 없음 | `song`, `last_challenge_id` | 홈/이어하기 | Yes |
-| 챌린지 생성/업로드 | 추가 확인 필요 | POST | `/api/v1/songs/{song_id}/challenges` | multipart `voiceFile`, form `mode` | `challenge_id`, `status`, `attempt_no` | 녹음/업로드 완료 후 | Yes |
+| 챌린지 생성/업로드 | 추가 확인 필요 | POST | `/api/v1/songs/{song_id}/challenges` | multipart `voice_file`, form `mode` | `challenge_id`, `status`, `attempt_no` | 녹음/업로드 완료 후 | Yes |
 | 분석 상태 조회 | 추가 확인 필요 | GET | `/api/v1/challenges/{challenge_id}/status` | `challenge_id` | `status`, `progress_percent`, `step_message`, `fail_reason` | 분석 진행 화면 polling | Yes |
 | 분석 결과/피드백 | 추가 확인 필요 | GET | `/api/v1/challenges/{challenge_id}/feedback` | `challenge_id` | `scores`, `feedback`, `chart_data`, `previous_comparison` | 결과 화면 | Yes |
 | 히스토리 목록 | 추가 확인 필요 | GET | `/api/v1/history/songs` | `status`, `sort`, `page`, `size` | `items`, `pagination` | 히스토리 화면 | Yes |
@@ -76,7 +78,7 @@
 | token 전달 위치 | URL fragment `#token=...` | 읽기 로직 없음 | 누락 |
 | token 저장소 | 백엔드 관여 없음 | 없음 | 추가 확인 필요 |
 | Authorization header | `Bearer <token>` | 설정 없음 | 누락 |
-| 업로드 field명 | `voiceFile` | 없음 | 추가 확인 필요 |
+| 업로드 field명 | Swagger 기준 `voice_file` | 없음 | 코드 alias 의도 `voiceFile`, standalone backend `audio`와 불일치. 실제 요청 테스트 필요 |
 | 분석 mode | `upload` 또는 `recording` | 없음 | 추가 확인 필요 |
 | 결과 endpoint명 | `/feedback` | 없음 | 추가 확인 필요 |
 
@@ -88,7 +90,18 @@
 4. token 저장 위치를 `localStorage`, `sessionStorage`, memory 중 어디로 할지 정해야 한다.
 5. 인증 API 호출에 `Authorization: Bearer <token>`을 공통 적용할 `apiClient`가 필요하다.
 6. `GET /api/v1/user/me`가 없어서 프로필 화면에 필요한 사용자 기본 정보 API가 부족하다.
-7. 챌린지 업로드 field명이 반드시 `voiceFile`이어야 한다.
+7. 챌린지/추천 업로드 field명은 Swagger 기준 `voice_file`이다. 기존 코드 alias 의도 `voiceFile`과 실제 Swagger 노출값이 달라 확인이 필요하다.
 8. 분석 완료 전 결과 조회 시 `409`를 UI에서 어떻게 처리할지 정해야 한다.
 9. history/feedback/stats response key가 화면 디자인 요구와 맞는지 확인해야 한다.
 10. `singrow-backend` 독립 API를 프론트가 직접 호출할지, `singrow-api`만 바라볼지 결정해야 한다.
+
+## Swagger 검증 반영사항
+
+| 항목 | Swagger 기준 | 프론트 영향 |
+| --- | --- | --- |
+| 전체 API 개수 | 15개 | 기존 문서와 일치 |
+| 새 endpoint | 없음 | 추가 연동 후보 없음 |
+| OAuth 시작/callback response | `200` 빈 schema | 실제 redirect/token fragment는 코드 기준으로 처리 필요 |
+| 추천 업로드 field | `voice_file` | FormData key를 우선 `voice_file`로 테스트 |
+| 챌린지 업로드 field | `voice_file` + `mode` | FormData key를 우선 `voice_file`로 테스트 |
+| 인증 scheme | `HTTPBearer` | `Authorization: Bearer <token>` 공통 적용 필요 |
