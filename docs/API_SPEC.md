@@ -207,6 +207,7 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
     "title": "Dynamite",
     "artist": "BTS",
     "youtube_url": "https://...",
+    "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
     "duration_sec": 199,
     "genre": "pop"
   },
@@ -225,9 +226,9 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
 
 | 이름 | 타입 | 필수 | 설명 |
 | --- | --- | --- | --- |
-| `voice_file` | file | Yes | 추천용 음성 파일. Swagger schema 기준 field명 |
+| `voice_file` | file | Yes | 추천용 음성 파일. Swagger/code 기준 field명 |
 
-Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `voiceFile`로 적었으나, 제공된 OpenAPI schema는 `voice_file`을 required field로 노출한다. 실제 프론트 구현 전 Swagger UI에서 업로드 field명을 다시 확인해야 한다.
+프론트 FormData 예시: `formData.append("voice_file", file)`.
 
 - Response:
 
@@ -235,12 +236,21 @@ Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `vo
 {
   "items": [
     {
-      "id": 1,
-      "title": "Dynamite",
-      "artist": "BTS",
-      "youtube_url": "https://...",
-      "duration_sec": 199,
-      "genre": "pop"
+      "song": {
+        "id": 1,
+        "title": "Dynamite",
+        "artist": "BTS",
+        "youtube_url": "https://...",
+        "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+        "duration_sec": 199,
+        "genre": "pop"
+      },
+      "score": 0.82,
+      "reason": "업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
+      "match_reason": "voice_stub_match",
+      "pitch_range_match": "unknown",
+      "difficulty_match": "pop",
+      "analysis_status": "stub"
     }
   ],
   "method": "stub"
@@ -268,6 +278,7 @@ Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `vo
   "title": "Dynamite",
   "artist": "BTS",
   "youtube_url": "https://...",
+  "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
   "duration_sec": 199,
   "genre": "pop",
   "sections": [
@@ -300,10 +311,10 @@ Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `vo
 
 | 이름 | 타입 | 필수 | 기본값 | 설명 |
 | --- | --- | --- | --- | --- |
-| `voice_file` | file | Yes | 없음 | 업로드 음성 파일. Swagger schema 기준 field명 |
+| `voice_file` | file | Yes | 없음 | 업로드 음성 파일. Swagger/code 기준 field명 |
 | `mode` | string | No | `upload` | `upload` 또는 `recording` |
 
-Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `voiceFile`로 적었으나, 제공된 OpenAPI schema의 `Body_create_challenge...`는 required property를 `voice_file`로 노출한다. `singrow-backend` 독립 분석 API는 `audio`를 쓰므로, 프론트 업로드 field명은 운영 Swagger 기준 `voice_file`로 우선 맞추되 실제 multipart 요청 테스트가 필요하다.
+프론트 FormData 예시: `formData.append("voice_file", file)`. `singrow-backend` 독립 분석 API는 `audio`를 쓰므로, 프론트가 호출할 서버별 field명을 혼동하지 않아야 한다.
 
 - Response:
 
@@ -565,7 +576,7 @@ Swagger 보정: 기존 문서에는 코드의 FastAPI alias 의도에 맞춰 `vo
 3. OAuth 성공 redirect 기본값이 `http://localhost:8080/auth/callback`인데 프론트에 해당 route가 없다.
 4. JWT는 URL fragment `token`으로 전달되지만 프론트 저장/읽기 로직이 없다.
 5. refresh token 발급/저장/재발급 API가 없다.
-6. Swagger 기준 챌린지 생성/추천 업로드 field는 `voice_file`이다. 코드 alias 의도였던 `voiceFile`, `singrow-backend`의 `audio`와 불일치하므로 실제 요청 테스트가 필요하다.
+6. `singrow-api` 추천/챌린지 업로드 field는 `voice_file`로 통일됐다. `singrow-backend` 독립 분석 API의 `audio`와 혼동하지 않도록 프론트 호출 대상을 명확히 해야 한다.
 7. 분석 결과 조회는 `/feedback`이며 별도 `/result` endpoint는 없다.
 8. 피드백 key는 `feedback.summary/pitch/rhythm/breath`이고 Gemini 원천 key `overallFeedback` 등과 다르다.
 9. history key는 `items`, `pagination`, nested `song`, `scores` 구조다. 화면 요구와 비교 필요.

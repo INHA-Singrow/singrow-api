@@ -134,7 +134,7 @@ _FAKE_MP3 = b"ID3\x04\x00\x00\x00\x00\x00\x00" + b"\xff\xfb\x90\x00" + b"\x00" *
 
 
 def _post_challenge(client, song_id: int, auth_headers: dict) -> dict:
-    files = {"voiceFile": ("a.mp3", _FAKE_MP3, "audio/mpeg")}
+    files = {"voice_file": ("a.mp3", _FAKE_MP3, "audio/mpeg")}
     res = client.post(
         f"/api/v1/songs/{song_id}/challenges",
         files=files,

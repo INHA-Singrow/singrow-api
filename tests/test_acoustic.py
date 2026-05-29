@@ -324,7 +324,7 @@ def test_challenge_pipeline_persists_local_engine_result(
     # guide_npz_dir 도 tmp 로 (storage_service.local_path 가 resolve 할 때 존재 안 해도 OK)
     monkeypatch.setattr(settings, "guide_npz_dir", "/tmp/guides")
 
-    files = {"voiceFile": ("a.mp3", _FAKE_MP3, "audio/mpeg")}
+    files = {"voice_file": ("a.mp3", _FAKE_MP3, "audio/mpeg")}
     res = client.post(
         f"/api/v1/songs/{seeded_songs[0].id}/challenges",
         files=files,
@@ -354,7 +354,7 @@ def test_challenge_pipeline_marks_failed_on_analysis_error(
     monkeypatch.setattr(local_engine, "run_analysis", fake_run_analysis)
     monkeypatch.setattr(settings, "guide_npz_dir", "/tmp/guides")
 
-    files = {"voiceFile": ("a.mp3", _FAKE_MP3, "audio/mpeg")}
+    files = {"voice_file": ("a.mp3", _FAKE_MP3, "audio/mpeg")}
     res = client.post(
         f"/api/v1/songs/{seeded_songs[0].id}/challenges",
         files=files,

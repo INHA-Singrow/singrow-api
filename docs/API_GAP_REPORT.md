@@ -74,7 +74,7 @@ Swagger `/openapi.json` 재검증 결과:
 
 | 기능 | `singrow-api` | `singrow-backend` | 문제 |
 | --- | --- | --- | --- |
-| 챌린지/분석 업로드 파일 | Swagger 기준 `voice_file` | `audio` | 프론트가 어떤 서버를 호출하는지에 따라 field명이 달라짐. 기존 코드 alias 의도였던 `voiceFile`도 실제 요청 테스트 필요 |
+| 챌린지/분석 업로드 파일 | Swagger/code 기준 `voice_file` | `audio` | 프론트가 `singrow-api`와 `singrow-backend` 중 어떤 서버를 호출하는지에 따라 field명이 달라짐 |
 | 분석 대상 노래 id | path `song_id` int | form `songId` string | id 위치와 타입이 다름 |
 | 노래 검색 query | `q` | `query` 또는 `q` | backend 파일마다 다름 |
 | 노래 상세 id | int DB id | string `songId` | 데이터 모델 합의 필요 |
@@ -149,8 +149,8 @@ Swagger와 코드 기준을 함께 보면 현재 백엔드 의도는 명확하�
 | 항목 | Swagger 기준 | 문제 |
 | --- | --- | --- |
 | OAuth 시작/callback response | `200` 빈 schema | 실제 동작은 redirect라 프론트가 response body를 기대하면 안 됨 |
-| 추천 업로드 field | `voice_file` | 기존 문서/코드 alias 의도 `voiceFile`과 다름 |
-| 챌린지 업로드 field | `voice_file`, `mode` | 프론트 FormData key를 무엇으로 보낼지 실제 테스트 필요 |
+| 추천 업로드 field | `voice_file` | 코드와 Swagger 모두 `voice_file`로 통일 완료 |
+| 챌린지 업로드 field | `voice_file`, `mode` | 코드와 Swagger 모두 `voice_file`로 통일 완료 |
 | 인증 scheme | `HTTPBearer` | 프론트 공통 client에서 Bearer header 적용 필요 |
 | 실패 response | 대부분 `422`만 Swagger에 명시 | 코드상 400/401/404/409/503도 처리해야 함 |
 
@@ -163,10 +163,82 @@ Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에�
 | 화면 | 필요 가능 값 | 현재 API 상태 |
 | --- | --- | --- |
 | 헤더/마이페이지 | 사용자 id/email/nickname/profile image | 조회 endpoint 없음 |
-| 노래 카드 | 앨범아트/썸네일, 난이도, 성별 키 | `singrow-api` songs에는 없음 |
+| 노래 카드 | 앨범아트/썸네일, 난이도, 성별 키 | `cover_image_url` 추가 완료. 난이도/성별 키는 별도 필드 없음 |
 | 녹음 결과 | raw pitch/rhythm events, 상세 구간별 코멘트 | `/feedback`에는 축약된 chart와 텍스트만 있음 |
 | 히스토리 카드 | 최근 점수, 최근 피드백 한 줄, 썸네일 | 일부만 있음 |
 | 통계 | 총 연습 시간 | key는 있으나 항상 0 |
+
+## Notion API 문제점 재점검 결과
+
+점검 기준: 운영 ngrok Swagger `/openapi.json`과 현재 코드 기준.
+
+| 이슈 | Swagger/코드 확인 결과 | 상태 | 필요 조치 |
+| --- | --- | --- | --- |
+| 노래 이미지 URL 컬럼 | `songs.cover_image_url` nullable 컬럼과 `SongPublic.cover_image_url` 추가 | 완료 | 기존 데이터의 실제 이미지 품질은 후속 보정 필요 |
+| `GET /api/v1/songs` 이미지 | `items[].cover_image_url` 포함 | 완료 | 값은 YouTube URL 기반 추정 또는 null |
+| `POST /api/v1/songs/recommend` 이미지 | `items[].song.cover_image_url` 포함 | 완료 | 값은 YouTube URL 기반 추정 또는 null |
+| `GET /api/v1/songs/{song_id}` 이미지 | 상세 응답에 `cover_image_url` 포함 | 완료 | 값은 YouTube URL 기반 추정 또는 null |
+| `GET /api/v1/songs/last-practice` 이미지 | `song.cover_image_url` 포함 | 완료 | 프론트 호출 구현 필요 |
+| 추천 이유/점수 | `SongRecommendationItem`에 `score`, `reason`, `match_reason`, `pitch_range_match`, `difficulty_match`, `analysis_status` 추가 | 완료 | 실제 알고리즘은 아직 stub |
+| 마지막 연습곡 API | `GET /api/v1/songs/last-practice` 구현됨, `HTTPBearer` 필요, 응답은 `song`, `last_challenge_id` | 해결 완료 | 프론트 호출 구현 필요 |
+| 프론트 호출 여부 | `singrow-frontend`에서 실제 API 호출부 0개 | 프론트 확인 필요 | 화면별 API client 구현 필요 |
+
+### 추천 API에서 프론트가 추가로 필요할 response key
+
+| 추가된 key | 타입 | 의미 |
+| --- | --- | --- |
+| `items[].song` | object | 추천된 노래 정보 |
+| `items[].score` | number | 추천 매칭 점수 |
+| `items[].reason` | string | 사용자가 읽을 수 있는 추천 이유 |
+| `items[].match_reason` | string | 내부/상세 매칭 근거 |
+| `items[].pitch_range_match` | string 또는 number | 음역대 적합도 |
+| `items[].difficulty_match` | string 또는 number | 난이도 적합도 |
+| `items[].analysis_status` | string | 실제 추천 분석 상태. 현재는 `stub` |
+| `method` | string | 추천 알고리즘 식별자. 현재는 `stub` |
+
+현재 응답 형태:
+
+```json
+{
+  "items": [
+    {
+      "song": {
+        "id": 1,
+        "title": "song title",
+        "artist": "artist name",
+        "youtube_url": "https://...",
+        "genre": "ballad",
+        "cover_image_url": "https://...",
+        "duration_sec": 180
+      },
+      "score": 0.82,
+      "reason": "업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
+      "match_reason": "voice_stub_match",
+      "pitch_range_match": "unknown",
+      "difficulty_match": "legacy",
+      "analysis_status": "stub"
+    }
+  ],
+  "method": "stub"
+}
+```
+
+### 성공 응답 key 의미
+
+| key | 의미 | 현재 사용 가능 여부 |
+| --- | --- | --- |
+| `id` | `songs` PK | 가능 |
+| `title` | 노래 제목 | 가능 |
+| `artist` | 아티스트명 | 가능 |
+| `youtube_url` | 유튜브 URL | 가능 |
+| `duration_sec` | 곡 길이. 이관 데이터는 0 기본값 | 부분 가능 |
+| `genre` | 장르/legacy 임시 매핑 | 부분 가능 |
+| `sections` | 노래 상세 구간 | 가능 |
+| `pagination` | 목록 페이지 정보 | 가능 |
+| `method` | 추천 알고리즘 식별자 | 가능하지만 현재 stub |
+| `last_challenge_id` | 마지막 연습 챌린지 id | 가능 |
+| `cover_image_url` | 노래 이미지 URL | 가능. 값은 YouTube URL 기반 추정 또는 null |
+| `reason`, `match_reason`, `score` | 추천 이유/점수 | 가능. 현재 stub metadata |
 
 ## 개선 필요 사항
 
@@ -178,9 +250,11 @@ Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에�
 6. 노래 id를 int DB id로 쓸지 string external `songId`로 쓸지 통일해야 한다.
 7. 분석/피드백 용어를 `challenge`, `analysis`, `result`, `feedback` 중 어떤 UI 용어로 노출할지 합의해야 한다.
 8. `total_practice_time_sec` 실제 계산이 필요하다.
-9. 노래 추천 stub을 실제 MFCC/음성 분석 추천으로 연결해야 한다.
+9. 노래 추천 metadata key는 추가됐지만, 실제 MFCC/음성 분석 추천으로 연결해야 한다.
 10. `singrow-backend` Dockerfile의 `mainAPI.py:app` 대상이 실제 파일과 맞는지 확인해야 한다.
 11. 이관된 `songs`의 기본값 필드(`duration_sec`, `mfcc_fingerprint`, `genre`) 보정 계획이 필요하다.
+12. 이관 데이터의 `cover_image_url`이 null인 곡은 실제 커버 이미지 보강이 필요하다.
+13. 추천 응답의 `score`, `reason`, `pitch_range_match`, `difficulty_match`는 현재 stub이므로 실제 분석값으로 교체해야 한다.
 
 ## 오늘 바로 확인해야 할 핵심 이슈
 
@@ -188,7 +262,7 @@ Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에�
 2. 프론트 baseURL을 현재 ngrok 주소로 둘지, 고정 운영 도메인으로 둘지.
 3. 로그인 성공 redirect URL이 실제 프론트 주소와 맞는지.
 4. CORS에 실제 프론트 origin을 추가할지.
-5. Swagger 기준 업로드 field명 `voice_file`을 사용할지, 코드 alias 의도 `voiceFile`을 맞출지 실제 요청으로 확인할지.
+5. 프론트 FormData 업로드 field명은 `voice_file`로 사용할 것.
 6. 분석 결과 조회 endpoint를 `/feedback`으로 쓸지 `/result` alias가 필요한지.
 7. `/api/v1/user/me` 같은 사용자 정보 API를 추가할지.
 8. ngrok 대신 고정 도메인/ALB/HTTPS를 붙일지.

@@ -40,7 +40,7 @@ async def create_challenge(
     db: DbSession,
     current_user: CurrentUser,
     background: BackgroundTasks,
-    voice_file: UploadFile = File(..., alias="voiceFile"),
+    voice_file: UploadFile = File(...),
     mode: str = Form("upload"),
 ) -> ChallengeCreateResponse:
     song = challenge_service.get_song_or_none(db, song_id)

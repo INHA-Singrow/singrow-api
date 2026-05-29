@@ -189,3 +189,140 @@ ngrok http --url=duh-tabasco-status.ngrok-free.dev 8000
 ## 10. Notion에 붙일 최종 요약
 
 현재 `singrow-api`는 기존 RDS `singrow-db-1`의 PostgreSQL DB `singrow`에 연결되도록 운영 설정이 변경되었고, EC2에서 RDS 접속 테스트까지 완료된 상태다. `docker-compose.prod.yml`은 더 이상 SQLite 고정값을 쓰지 않고 서버 환경변수의 `DATABASE_URL`을 사용한다. PostgreSQL 연결을 위해 `psycopg[binary]`가 추가되었고, Boolean default 문제를 수정한 뒤 Alembic migration이 RDS에 성공적으로 적용되었다. RDS에는 `users`, `songs`, `song_sections`, `challenges`, `feedbacks`, `badges`, `user_badges`, `alembic_version` 테이블이 생성되었다. 기존 구조의 `songs` 301개 데이터는 삭제하지 않고 `songs_backup_20260529`, `songs_legacy_20260529`로 보존한 뒤 신규 `songs` 테이블로 301개 모두 이관했다. 다만 `duration_sec`, `mfcc_fingerprint`, `genre` 등 신규 필드는 기본값/임시 매핑값이므로 후속 보정이 필요하다. Swagger는 ngrok v3 설치 후 `https://duh-tabasco-status.ngrok-free.dev/docs`와 `/openapi.json`에서 정상 접속 가능하다.
+
+## 11. Notion API 문제점 구현 완료 정리
+
+점검 기준: 2026-05-29 현재 `singrow-api` 코드와 Swagger/OpenAPI schema 기준.
+
+| 문제점 | 현재 상태 | 판정 | 후속 |
+| --- | --- | --- | --- |
+| 노래 정보 반환 API에 이미지 URL 누락 | `songs.cover_image_url` 컬럼과 `SongPublic.cover_image_url` 추가. 목록/상세/추천/last-practice/history song 객체에 반영 | 완료 | 실제 이미지 값 품질 보정 필요 |
+| 음성 기반 추천 결과에 추천 이유 누락 | 추천 item에 `score`, `reason`, `match_reason`, `pitch_range_match`, `difficulty_match`, `analysis_status` 추가 | 완료 | 실제 알고리즘은 아직 `stub` |
+| 마지막 연습곡 조회 API | `GET /api/v1/songs/last-practice` 구현됨. `HTTPBearer` 인증 필요. `song.cover_image_url` 포함 | 완료 | 프론트 호출 구현 필요 |
+| 업로드 field명 | 추천/챌린지 모두 multipart key를 `voice_file`로 통일 | 완료 | 프론트 FormData도 동일 key 사용 |
+| 프론트 실제 호출 여부 | `singrow-frontend` API 호출부는 아직 없음 | 프론트 확인 필요 | 별도 구현 필요 |
+
+### 노래 API 200 response 예시
+
+`GET /api/v1/songs`
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "song title",
+      "artist": "artist name",
+      "youtube_url": "https://...",
+      "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+      "duration_sec": 0,
+      "genre": "legacy"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "size": 20,
+    "total": 301,
+    "has_next": true
+  }
+}
+```
+
+`POST /api/v1/songs/recommend`
+
+```json
+{
+  "items": [
+    {
+      "song": {
+        "id": 1,
+        "title": "song title",
+        "artist": "artist name",
+        "youtube_url": "https://...",
+        "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+        "duration_sec": 0,
+        "genre": "legacy"
+      },
+      "score": 0.82,
+      "reason": "업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
+      "match_reason": "voice_stub_match",
+      "pitch_range_match": "unknown",
+      "difficulty_match": "legacy",
+      "analysis_status": "stub"
+    }
+  ],
+  "method": "stub"
+}
+```
+
+`GET /api/v1/songs/{song_id}`
+
+```json
+{
+  "id": 1,
+  "title": "song title",
+  "artist": "artist name",
+  "youtube_url": "https://...",
+  "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+  "duration_sec": 0,
+  "genre": "legacy",
+  "sections": [
+    {
+      "id": 1,
+      "start_time_sec": 0,
+      "end_time_sec": 30,
+      "label": "verse"
+    }
+  ]
+}
+```
+
+`GET /api/v1/songs/last-practice`
+
+```json
+{
+  "song": {
+    "id": 1,
+    "title": "song title",
+    "artist": "artist name",
+    "youtube_url": "https://...",
+    "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+    "duration_sec": 0,
+    "genre": "legacy"
+  },
+  "last_challenge_id": 10
+}
+```
+
+마지막 연습곡이 없으면 `song`, `last_challenge_id`는 `null`일 수 있다.
+
+### FormData key
+
+추천과 챌린지 업로드 모두 Swagger 기준 multipart key는 `voice_file`이다.
+
+```ts
+const formData = new FormData();
+formData.append("voice_file", file);
+```
+
+### response key 의미
+
+| key | 의미 | 프론트 사용 가능 여부 |
+| --- | --- | --- |
+| `id` | 신규 `songs` 테이블의 정수 PK | 사용 가능 |
+| `title` | 노래 제목 | 사용 가능 |
+| `artist` | 아티스트명 | 사용 가능 |
+| `youtube_url` | 유튜브 URL | 사용 가능 |
+| `cover_image_url` | 노래 카드/상세 화면 커버 이미지 URL. 없으면 `null` | 사용 가능, 값 보정 필요 |
+| `duration_sec` | 곡 길이 초 단위. 이관 데이터는 현재 0 기본값 | 부분 사용 가능, 보정 필요 |
+| `genre` | 장르/legacy 매핑값. 이관 시 `gender_key` 또는 `difficulty`, 없으면 `legacy` | 부분 사용 가능, 정책 정리 필요 |
+| `sections` | 노래 상세의 구간 목록 | 사용 가능 |
+| `pagination` | 목록 pagination 정보 | 사용 가능 |
+| `method` | 추천 알고리즘 식별자. 현재 `stub` | 디버그용 사용 가능 |
+| `score` | 추천 매칭 점수. 현재 stub 산출값 | 표시 가능, 실제 알고리즘 연결 필요 |
+| `reason` | 사용자에게 보여줄 추천 이유 | 표시 가능, 현재 stub 문구 |
+| `match_reason` | 추천 근거 코드 | 사용 가능 |
+| `pitch_range_match` | 음역대 매칭 상태 | 사용 가능, 현재 `unknown` |
+| `difficulty_match` | 난이도 매칭 상태 | 사용 가능, 현재 `genre` 또는 `legacy` |
+| `analysis_status` | 추천 분석 상태 | 현재 `stub` |
+| `last_challenge_id` | 사용자의 마지막 챌린지 id | 이어하기 버튼 등에 사용 가능 |

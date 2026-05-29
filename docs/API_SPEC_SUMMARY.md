@@ -16,7 +16,7 @@ DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow
 | 기존 문서와 일치한 API | 15개 |
 | 새로 추가한 Swagger API | 0개 |
 | Swagger에는 없지만 코드 기준 문서에 남긴 API | `singrow-backend` 독립 endpoint 8개 |
-| request/response 보정 항목 | multipart `voice_file`, OAuth `200 {}` vs runtime redirect |
+| request/response 보정 항목 | `cover_image_url`, 추천 metadata, multipart `voice_file`, OAuth `200 {}` vs runtime redirect |
 | Swagger `/docs` 접속 | 정상 |
 | Swagger `/openapi.json` 접속 | 정상 |
 
@@ -55,8 +55,8 @@ DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow
 | 사용자 통계 | `GET /api/v1/user/stats` | Yes | 있음. `total_practice_time_sec`는 0 |
 | 노래 목록/검색 | `GET /api/v1/songs` | No | 있음 |
 | 노래 상세 | `GET /api/v1/songs/{song_id}` | No | 있음 |
-| 노래 추천 | `POST /api/v1/songs/recommend` | No | 있음. 현재 stub. Swagger 업로드 field는 `voice_file` |
-| 챌린지 생성/업로드 | `POST /api/v1/songs/{song_id}/challenges` | Yes | 있음. Swagger 업로드 field는 `voice_file` |
+| 노래 추천 | `POST /api/v1/songs/recommend` | No | 있음. 현재 stub. FormData field는 `voice_file`, 응답에 추천 metadata 포함 |
+| 챌린지 생성/업로드 | `POST /api/v1/songs/{song_id}/challenges` | Yes | 있음. FormData field는 `voice_file` |
 | 분석 상태 조회 | `GET /api/v1/challenges/{challenge_id}/status` | Yes | 있음 |
 | 분석 결과 조회 | `GET /api/v1/challenges/{challenge_id}/feedback` | Yes | 있음. 결과와 피드백 통합 |
 | 피드백 조회 | `GET /api/v1/challenges/{challenge_id}/feedback` | Yes | 있음 |
@@ -107,7 +107,7 @@ DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow
 3. 로그인 성공 redirect URL이 실제 프론트 주소와 맞는지.
 4. CORS에 실제 프론트 origin이 포함되어 있는지.
 5. token 전달 방식을 URL fragment로 유지할지.
-6. 챌린지 생성/업로드 API의 multipart field명은 Swagger 기준 `voice_file`이다. 기존 코드 alias 의도 `voiceFile`과 차이를 실제 요청으로 확인할지.
+6. 챌린지 생성/업로드 API의 multipart field명은 `voice_file`로 통일됐다.
 7. 분석 결과 조회와 피드백 조회를 모두 `/api/v1/challenges/{challenge_id}/feedback`으로 쓸지.
 8. `/api/v1/user/me` 같은 사용자 정보 API를 추가할지.
 9. ngrok 대신 고정 도메인/ALB/HTTPS를 붙일지.
@@ -119,7 +119,36 @@ DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow
 2. Swagger에 새로 나타난 API는 없다.
 3. 기존 문서의 `singrow-api` API 중 Swagger 미노출 API도 없다.
 4. `singrow-backend` endpoint 8개는 Swagger 미노출이지만 별도 앱 코드 기준 참고 항목으로 유지한다.
-5. 추천/챌린지 multipart request field를 Swagger 기준 `voice_file`로 보정했다.
+5. 추천/챌린지 multipart request field를 코드와 Swagger 모두 `voice_file`로 통일했다.
 6. Google OAuth endpoint는 Swagger상 `200` 빈 schema이나 코드 기준 redirect/token fragment flow라는 점을 명시했다.
 7. RDS PostgreSQL 연결, Alembic migration, songs 301개 이관 완료 상태를 반영했다.
 8. Swagger `/docs`, `/openapi.json` 복구 완료 상태를 반영했다.
+
+## Notion API 이슈 재점검 요약
+
+점검 기준: 2026-05-29 운영 ngrok `/openapi.json`과 현재 코드 기준.
+
+| 항목 | 판정 | 근거 | 다음 조치 |
+| --- | --- | --- | --- |
+| 노래 이미지 URL | 완료 | `SongPublic`에 `cover_image_url` 추가. 목록/상세/추천/last-practice/history의 song 객체에 공통 반영 | 기존 데이터 값 보정 필요 |
+| 추천 이유/점수 | 완료 | `SongRecommendationItem`에 `score`, `reason`, `match_reason`, `pitch_range_match`, `difficulty_match`, `analysis_status` 추가 | 실제 알고리즘은 아직 stub |
+| 마지막 연습곡 API | 해결 완료 | `GET /api/v1/songs/last-practice`, `HTTPBearer`, `LastPracticeResponse` 확인 | 프론트 호출 구현 필요 |
+| 프론트 실제 호출 | 프론트 확인 필요 | `singrow-frontend` API 호출부 0개 | API client 구현 필요 |
+| Swagger 성공 응답 | 해결 완료 | songs 관련 200 response schema 확인 완료 | Notion 공유 가능 |
+
+### songs 관련 성공 응답 핵심
+
+| API | 200 response key | 부족한 key |
+| --- | --- | --- |
+| `GET /api/v1/songs` | `items[].id`, `title`, `artist`, `youtube_url`, `cover_image_url`, `duration_sec`, `genre`, `pagination` | 실제 이미지 값은 YouTube URL 기반 추정 또는 null |
+| `POST /api/v1/songs/recommend` | `items[].song`, `score`, `reason`, `match_reason`, `pitch_range_match`, `difficulty_match`, `analysis_status`, `method` | 실제 분석은 아직 `stub` |
+| `GET /api/v1/songs/{song_id}` | `id`, `title`, `artist`, `youtube_url`, `cover_image_url`, `duration_sec`, `genre`, `sections[]` | 실제 이미지 값은 YouTube URL 기반 추정 또는 null |
+| `GET /api/v1/songs/last-practice` | `song.cover_image_url`, `last_challenge_id` | 프론트 호출 구현 필요 |
+
+### 완료 및 후속 보정
+
+1. `songs.cover_image_url` nullable 컬럼과 `SongPublic.cover_image_url` response key를 추가했다.
+2. 새 migration `0002_add_cover_image_url_to_songs.py`에서 YouTube video id 추출이 가능한 행은 `https://img.youtube.com/vi/{video_id}/hqdefault.jpg`로 채운다.
+3. 추천 응답을 `items: [{ song, score, reason, match_reason, pitch_range_match, difficulty_match, analysis_status }]` 형태로 확장했다.
+4. 실제 추천 알고리즘은 아직 `stub`이므로 `analysis_status: "stub"`과 `method: "stub"`로 표시한다.
+5. 프론트는 `last-practice`를 홈/마이페이지의 “최근 연습 이어하기”에 사용할 수 있으나 현재 호출 구현은 없다.

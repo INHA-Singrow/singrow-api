@@ -16,6 +16,7 @@ class Song(Base, TimestampMixin):
     title: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
     artist: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
     youtube_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    cover_image_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     duration_sec: Mapped[int] = mapped_column(Integer, nullable=False)
 
     guide_npz_path: Mapped[str] = mapped_column(String(512), nullable=False)

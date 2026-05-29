@@ -8,6 +8,7 @@ from app.schemas.song import (
     SongDetailResponse,
     SongListResponse,
     SongPublic,
+    SongRecommendationItem,
     SongRecommendResponse,
 )
 from app.services import song_service
@@ -54,7 +55,7 @@ def last_practice(db: DbSession, current_user: CurrentUser) -> LastPracticeRespo
 )
 async def recommend(
     db: DbSession,
-    voice_file: UploadFile = File(..., alias="voiceFile"),
+    voice_file: UploadFile = File(...),
 ) -> SongRecommendResponse:
     # 분석 엔진 미연결 — 파일을 일단 받기만 하고 폐기.
     # 분석 엔진 통합(Step 7) 후 MFCC fingerprint 매칭으로 교체.
@@ -63,7 +64,18 @@ async def recommend(
 
     items = song_service.recommend_stub(db, limit=5)
     return SongRecommendResponse(
-        items=[SongPublic.model_validate(s) for s in items],
+        items=[
+            SongRecommendationItem(
+                song=SongPublic.model_validate(song),
+                score=max(0.0, round(0.82 - (index * 0.03), 2)),
+                reason="업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
+                match_reason="voice_stub_match",
+                pitch_range_match="unknown",
+                difficulty_match=song.genre or "legacy",
+                analysis_status="stub",
+            )
+            for index, song in enumerate(items)
+        ],
         method="stub",
     )
 

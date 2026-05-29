@@ -21,6 +21,7 @@ def test_list_songs_returns_all(client, seeded_songs):
     body = res.json()
     assert body["pagination"]["total"] == len(seeded_songs)
     assert len(body["items"]) == len(seeded_songs)
+    assert "cover_image_url" in body["items"][0]
     titles = {item["title"] for item in body["items"]}
     assert {"Dynamite", "Spring Day", "LILAC", "Through the Night", "HYPE BOY"} <= titles
 
@@ -88,6 +89,7 @@ def test_song_detail_with_sections(client, seeded_songs):
     body = res.json()
     assert body["title"] == "Dynamite"
     assert body["artist"] == "BTS"
+    assert body["cover_image_url"] is None
     assert body["duration_sec"] == 199
     assert len(body["sections"]) == 2
     labels = [sec["label"] for sec in body["sections"]]
@@ -113,19 +115,23 @@ def test_recommend_stub_returns_up_to_5(client, seeded_songs):
     fake_audio = io.BytesIO(b"fake audio bytes")
     res = client.post(
         "/api/v1/songs/recommend",
-        files={"voiceFile": ("test.mp3", fake_audio, "audio/mpeg")},
+        files={"voice_file": ("test.mp3", fake_audio, "audio/mpeg")},
     )
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["method"] == "stub"
     assert 0 < len(body["items"]) <= 5
+    first = body["items"][0]
+    assert {"song", "score", "reason", "match_reason", "pitch_range_match", "difficulty_match", "analysis_status"} <= first.keys()
+    assert "cover_image_url" in first["song"]
+    assert first["analysis_status"] == "stub"
 
 
 def test_recommend_stub_empty_db(client):
     fake_audio = io.BytesIO(b"x")
     res = client.post(
         "/api/v1/songs/recommend",
-        files={"voiceFile": ("t.mp3", fake_audio, "audio/mpeg")},
+        files={"voice_file": ("t.mp3", fake_audio, "audio/mpeg")},
     )
     assert res.status_code == 200
     assert res.json()["items"] == []
@@ -175,6 +181,7 @@ def test_last_practice_returns_song_when_user_has_challenge(
     assert body["last_challenge_id"] == challenge.id
     assert body["song"]["id"] == song.id
     assert body["song"]["title"] == song.title
+    assert "cover_image_url" in body["song"]
 
 
 # ----- OpenAPI -----
@@ -187,3 +194,11 @@ def test_openapi_lists_song_routes(client):
     assert "/api/v1/songs/{song_id}" in paths
     assert "/api/v1/songs/recommend" in paths
     assert "/api/v1/songs/last-practice" in paths
+    schemas = spec["components"]["schemas"]
+    assert "cover_image_url" in schemas["SongPublic"]["properties"]
+    recommendation_props = schemas["SongRecommendationItem"]["properties"]
+    assert {"song", "score", "reason", "match_reason", "analysis_status"} <= recommendation_props.keys()
+    recommend_body = schemas[
+        "Body_recommend_api_v1_songs_recommend_post"
+    ]["properties"]
+    assert "voice_file" in recommend_body

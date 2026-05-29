@@ -13,7 +13,7 @@ def _fake_mp3(size: int = 4096) -> bytes:
 
 
 def _post_challenge(client, song_id, headers, *, mode=None, filename="test.mp3"):
-    files = {"voiceFile": (filename, io.BytesIO(_fake_mp3()), "audio/mpeg")}
+    files = {"voice_file": (filename, io.BytesIO(_fake_mp3()), "audio/mpeg")}
     data = {"mode": mode} if mode is not None else None
     return client.post(
         f"/api/v1/songs/{song_id}/challenges",
@@ -54,7 +54,7 @@ def test_create_challenge_rejects_text_file(client, seeded_songs, auth_headers):
     res = client.post(
         f"/api/v1/songs/{seeded_songs[0].id}/challenges",
         headers=auth_headers,
-        files={"voiceFile": ("note.txt", io.BytesIO(b"hello"), "text/plain")},
+        files={"voice_file": ("note.txt", io.BytesIO(b"hello"), "text/plain")},
     )
     assert res.status_code == 400
 
