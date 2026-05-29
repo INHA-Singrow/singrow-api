@@ -23,8 +23,8 @@ services:
     env_file:
       - .env
     environment:
-      # 컨테이너 내부 경로에 SQLite 파일 유지 (호스트 ./data 에 bind mount)
-      - DATABASE_URL=sqlite:////app/data/voicerecom.db
+      # 운영 DB URL은 서버 .env에서 주입한다. 실제 값은 커밋하지 않는다.
+      - DATABASE_URL=${DATABASE_URL}
     volumes:
       - ./data:/app/data
       - ./storage:/app/storage

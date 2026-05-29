@@ -6,6 +6,8 @@
 
 현재 가장 큰 gap은 Swagger 정리 문제가 아니라, 프론트 구현이 아직 API 연동을 시작하지 않았다는 점이다. 운영/ngrok Swagger 기준 `singrow-api`는 핵심 API 15개를 제공하지만 `singrow-frontend`에서 호출하는 API가 0개라 실제 화면 요구와 response key 일치 여부를 코드로 검증할 수 없다.
 
+DB/RDS 측면에서는 기존 RDS `singrow-db-1` 연결, Alembic migration, 기존 `songs` 301개 데이터 이관이 완료되었다. 다만 기존 songs 구조와 신규 migration songs 구조가 달라 기본값/임시 매핑으로 채운 컬럼이 있어 후속 데이터 보정이 필요하다.
+
 Swagger `/openapi.json` 재검증 결과:
 
 | 항목 | 결과 |
@@ -15,6 +17,20 @@ Swagger `/openapi.json` 재검증 결과:
 | Swagger에는 있는데 문서에 없던 API | 0개 |
 | 문서에는 있으나 Swagger에는 없는 `singrow-api` API | 0개 |
 | Swagger 미노출이지만 코드 기준 참고로 남길 API | `singrow-backend` 독립 endpoint 8개 |
+
+## DB/RDS 및 songs 이관 관련 gap
+
+| 유형 | 현재 상태 | 문제/주의사항 | 담당 |
+| --- | --- | --- | --- |
+| 기존 songs 구조 차이 | 기존 RDS `songs`와 신규 migration `songs` 구조가 달랐음 | 그대로 사용 불가하여 backup/legacy 보존 후 신규 구조로 이관 | api/backend |
+| 기존 데이터 보존 | `songs_backup_20260529`, `songs_legacy_20260529` 생성 | 보존 기간/삭제 정책 필요 | 확인필요 |
+| 데이터 이관 | legacy 301개 -> 신규 `songs` 301개 완료 | count는 맞지만 신규 필드 품질 보정 필요 | api |
+| `duration_sec` | `0` 기본값으로 이관 | 프론트/통계/재생 UI에서 실제 길이 필요하면 보정 필요 | api/data |
+| `mfcc_fingerprint` | empty bytea로 이관 | 추천/음성 매칭에 실제 fingerprint 필요 여부 확인 필요 | backend/api |
+| `guide_npz_path` | 기존 `ref_npz_path` 사용 | 실제 파일 경로 존재/접근 가능 여부 확인 필요 | backend/api |
+| `genre` | `gender_key` 또는 `difficulty`, 없으면 `legacy` | 서비스 표시용 장르 체계와 다를 수 있음 | product/api |
+| RDS secret 관리 | 서버 환경변수에 실제 `DATABASE_URL` 사용 | Notion/GitHub/카톡에 전체 URL/비밀번호 노출 금지 | all |
+| Swagger/ngrok | ngrok v3로 `/docs`, `/openapi.json` 복구 | ngrok 프로세스 종료 시 offline 가능 | infra |
 
 ## 프론트에는 있는데 백엔드/API에 없는 API
 
@@ -73,6 +89,7 @@ Swagger `/openapi.json` 재검증 결과:
 | 사용자 통계 | `total_practice_time_sec`가 항상 0 | 실제 연습 시간 계산 미구현 |
 | 노래 목록 | `youtube_url`, `duration_sec`, `genre` | `singrow-backend` 검색 API의 `genderKey`, `difficulty`, `available`, `refNpzPath`와 다름 |
 | 분석 결과 | `/feedback`에 chart/score/feedback 통합 | raw acoustic metrics/events는 외부 응답으로 노출되지 않음 |
+| 이관된 노래 데이터 | `duration_sec=0`, `mfcc_fingerprint=empty bytea`, `genre` 임시 매핑 | 프론트 표시/추천/분석 품질에 영향 가능 |
 
 ## 인증 방식 불일치
 
@@ -163,16 +180,17 @@ Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에�
 8. `total_practice_time_sec` 실제 계산이 필요하다.
 9. 노래 추천 stub을 실제 MFCC/음성 분석 추천으로 연결해야 한다.
 10. `singrow-backend` Dockerfile의 `mainAPI.py:app` 대상이 실제 파일과 맞는지 확인해야 한다.
+11. 이관된 `songs`의 기본값 필드(`duration_sec`, `mfcc_fingerprint`, `genre`) 보정 계획이 필요하다.
 
 ## 오늘 바로 확인해야 할 핵심 이슈
 
-1. 로그인 후 token 전달 방식은 URL fragment로 확정할지.
-2. 로그인 성공 redirect URL은 `localhost:8080/auth/callback`이 맞는지.
-3. 프론트 baseURL env 이름과 값은 무엇인지.
-4. CORS에 Vite dev origin `5173`을 넣어야 하는지.
+1. 이관된 songs의 기본값 필드 보정 범위와 담당을 정할지.
+2. 프론트 baseURL을 현재 ngrok 주소로 둘지, 고정 운영 도메인으로 둘지.
+3. 로그인 성공 redirect URL이 실제 프론트 주소와 맞는지.
+4. CORS에 실제 프론트 origin을 추가할지.
 5. Swagger 기준 업로드 field명 `voice_file`을 사용할지, 코드 alias 의도 `voiceFile`을 맞출지 실제 요청으로 확인할지.
-6. 분석 상태 조회 polling interval과 실패 UI를 어떻게 할지.
-7. 분석 결과 조회 endpoint를 `/feedback`으로 쓸지 `/result` alias가 필요한지.
-8. 피드백 response key가 화면 문구와 맞는지.
-9. history response key에 썸네일/최근 점수 등 추가가 필요한지.
-10. user stats의 `total_practice_time_sec=0`을 허용할지.
+6. 분석 결과 조회 endpoint를 `/feedback`으로 쓸지 `/result` alias가 필요한지.
+7. `/api/v1/user/me` 같은 사용자 정보 API를 추가할지.
+8. ngrok 대신 고정 도메인/ALB/HTTPS를 붙일지.
+9. 운영 DB 비밀번호 교체가 필요한지.
+10. 프론트 API 호출부 구현 시점을 언제로 잡을지.

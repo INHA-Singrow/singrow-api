@@ -129,7 +129,7 @@ def upgrade() -> None:
         sa.Column("rhythm_score", sa.Float(), nullable=True),
         sa.Column("breath_score", sa.Float(), nullable=True),
         sa.Column("total_score", sa.Float(), nullable=True),
-        sa.Column("is_mastered", sa.Boolean(), nullable=False, server_default=sa.text("0")),
+        sa.Column("is_mastered", sa.Boolean(), nullable=False, server_default=sa.text("false")),
         sa.Column("progress_percent", sa.Integer(), nullable=False, server_default="0"),
         sa.Column("step_message", sa.Text(), nullable=True),
         sa.Column("fail_reason", sa.Text(), nullable=True),

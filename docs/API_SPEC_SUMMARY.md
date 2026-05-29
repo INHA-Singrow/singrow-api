@@ -6,6 +6,8 @@
 
 운영/ngrok Swagger `/openapi.json` 기준으로 `singrow-api` 핵심 API 15개를 재검증했다. 기존 문서의 endpoint 목록과 모두 일치하며, 새로 추가된 Swagger API는 없다. `singrow-backend`는 분석/노래 검색/Gemini 피드백용 독립 FastAPI 스크립트와 실험 코드 묶음이라 `singrow-api` Swagger에는 포함되지 않는다. `singrow-frontend`는 아직 API 호출이 전혀 없어 실제 연동 상태는 0%에 가깝다.
 
+DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow-db-1`의 PostgreSQL DB `singrow`에 연결되었고, Alembic migration과 기존 `songs` 301개 데이터 이관이 완료된 상태다. Swagger도 ngrok v3 재실행 후 `/docs`, `/openapi.json` 접속이 정상 복구되었다.
+
 ## Swagger 검증 결과
 
 | 항목 | 결과 |
@@ -15,6 +17,24 @@
 | 새로 추가한 Swagger API | 0개 |
 | Swagger에는 없지만 코드 기준 문서에 남긴 API | `singrow-backend` 독립 endpoint 8개 |
 | request/response 보정 항목 | multipart `voice_file`, OAuth `200 {}` vs runtime redirect |
+| Swagger `/docs` 접속 | 정상 |
+| Swagger `/openapi.json` 접속 | 정상 |
+
+## DB/RDS 연동 결과
+
+| 항목 | 상태 |
+| --- | --- |
+| RDS | 기존 `singrow-db-1` 사용 |
+| DB name | `singrow` |
+| DB user | `singrow` |
+| DATABASE_URL | RDS PostgreSQL 기준 적용 완료. 전체 값/비밀번호 문서화 금지 |
+| 마스킹 예시 | `postgresql+psycopg://singrow:***@singrow-db-1.c054eoe2obxd.us-east-1.rds.amazonaws.com:5432/singrow` |
+| Docker prod | 서버 환경변수의 `DATABASE_URL` 사용 |
+| PostgreSQL driver | `psycopg[binary]` 추가 |
+| Alembic migration | RDS 적용 완료 |
+| 생성 확인 테이블 | `users`, `songs`, `song_sections`, `challenges`, `feedbacks`, `badges`, `user_badges`, `alembic_version` |
+| 기존 songs 보존 | `songs_backup_20260529`, `songs_legacy_20260529` |
+| songs 이관 | 기존 301개를 신규 `songs`로 이관 완료 |
 
 ## 레포별 현재 상태
 
@@ -82,16 +102,16 @@
 
 ## 오늘 바로 확인해야 할 핵심 이슈
 
-1. 로그인 후 token 전달 방식을 URL fragment로 확정할지.
-2. 로그인 성공 redirect URL이 `http://localhost:8080/auth/callback`이 맞는지.
-3. 프론트 baseURL/env를 무엇으로 둘지.
-4. CORS에 실제 프론트 origin이 포함되어 있는지. Vite 기본 `5173` 누락 가능성이 높다.
-5. 챌린지 생성/업로드 API의 multipart field명은 Swagger 기준 `voice_file`이다. 기존 코드 alias 의도 `voiceFile`과 차이를 실제 요청으로 확인할지.
-6. 분석 상태 조회는 `/api/v1/challenges/{challenge_id}/status` polling으로 갈지.
+1. 이관된 songs의 `duration_sec`, `mfcc_fingerprint`, `genre`, `guide_npz_path` 후속 보정 범위.
+2. 프론트 baseURL/env를 현재 ngrok 주소로 둘지, 고정 운영 도메인으로 둘지.
+3. 로그인 성공 redirect URL이 실제 프론트 주소와 맞는지.
+4. CORS에 실제 프론트 origin이 포함되어 있는지.
+5. token 전달 방식을 URL fragment로 유지할지.
+6. 챌린지 생성/업로드 API의 multipart field명은 Swagger 기준 `voice_file`이다. 기존 코드 alias 의도 `voiceFile`과 차이를 실제 요청으로 확인할지.
 7. 분석 결과 조회와 피드백 조회를 모두 `/api/v1/challenges/{challenge_id}/feedback`으로 쓸지.
-8. 피드백 response key `feedback.summary/pitch/rhythm/breath`가 화면 요구와 맞는지.
-9. history response key에 화면용 추가 값이 필요한지.
-10. user stats response의 `total_practice_time_sec=0`을 임시 허용할지.
+8. `/api/v1/user/me` 같은 사용자 정보 API를 추가할지.
+9. ngrok 대신 고정 도메인/ALB/HTTPS를 붙일지.
+10. 운영 DB 비밀번호 교체가 필요한지.
 
 ## Swagger 검증 후 핵심 변경사항
 
@@ -101,3 +121,5 @@
 4. `singrow-backend` endpoint 8개는 Swagger 미노출이지만 별도 앱 코드 기준 참고 항목으로 유지한다.
 5. 추천/챌린지 multipart request field를 Swagger 기준 `voice_file`로 보정했다.
 6. Google OAuth endpoint는 Swagger상 `200` 빈 schema이나 코드 기준 redirect/token fragment flow라는 점을 명시했다.
+7. RDS PostgreSQL 연결, Alembic migration, songs 301개 이관 완료 상태를 반영했다.
+8. Swagger `/docs`, `/openapi.json` 복구 완료 상태를 반영했다.
