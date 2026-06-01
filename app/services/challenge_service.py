@@ -223,29 +223,35 @@ def compute_previous_comparison(
     if prev is None:
         return None
 
-    pitch_diff = round((challenge.pitch_score or 0) - (prev.pitch_score or 0), 1)
-    rhythm_diff = round((challenge.rhythm_score or 0) - (prev.rhythm_score or 0), 1)
-    breath_diff = round((challenge.breath_score or 0) - (prev.breath_score or 0), 1)
-    total_diff = round((challenge.total_score or 0) - (prev.total_score or 0), 1)
+    current_overall = round(challenge.total_score or 0.0, 1)
+    previous_overall = round(prev.total_score or 0.0, 1)
 
-    improved: list[str] = []
-    regressed: list[str] = []
-    for label, diff in (
-        ("pitch", pitch_diff),
-        ("rhythm", rhythm_diff),
-        ("breath", breath_diff),
-    ):
-        if diff >= 0.5:
-            improved.append(label)
-        elif diff <= -0.5:
-            regressed.append(label)
+    def category_item(
+        key: str,
+        label: str,
+        current: float | None,
+        previous: float | None,
+    ) -> dict:
+        current_value = round(current or 0.0, 1)
+        previous_value = round(previous or 0.0, 1)
+        return {
+            "key": key,
+            "label": label,
+            "previous": previous_value,
+            "current": current_value,
+            "diff": round(current_value - previous_value, 1),
+        }
 
     return {
-        "previous_challenge_id": prev.id,
-        "pitch_diff": pitch_diff,
-        "rhythm_diff": rhythm_diff,
-        "breath_diff": breath_diff,
-        "total_diff": total_diff,
-        "improved_areas": improved,
-        "regressed_areas": regressed,
+        "overall": {
+            "label": "종합 점수",
+            "previous": previous_overall,
+            "current": current_overall,
+            "diff": round(current_overall - previous_overall, 1),
+        },
+        "categories": [
+            category_item("pitch", "음정", challenge.pitch_score, prev.pitch_score),
+            category_item("rhythm", "박자", challenge.rhythm_score, prev.rhythm_score),
+            category_item("breath", "호흡", challenge.breath_score, prev.breath_score),
+        ],
     }

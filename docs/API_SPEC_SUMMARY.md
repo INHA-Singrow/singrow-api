@@ -140,9 +140,9 @@ DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow
 
 | API | 200 response key | 부족한 key |
 | --- | --- | --- |
-| `GET /api/v1/songs` | `items[].id`, `title`, `artist`, `youtube_url`, `cover_image_url`, `duration_sec`, `genre`, `pagination` | 실제 이미지 값은 YouTube URL 기반 추정 또는 null |
+| `GET /api/v1/songs` | `items[].id`, `title`, `artist`, `youtube_video_id`, `cover_image_url`, `duration_sec`, `genre`, `pagination` | 프론트에는 URL 대신 video id 제공 |
 | `POST /api/v1/songs/recommend` | `items[].song`, `score`, `reason`, `match_reason`, `pitch_range_match`, `difficulty_match`, `analysis_status`, `method` | 실제 분석은 아직 `stub` |
-| `GET /api/v1/songs/{song_id}` | `id`, `title`, `artist`, `youtube_url`, `cover_image_url`, `duration_sec`, `genre`, `sections[]` | 실제 이미지 값은 YouTube URL 기반 추정 또는 null |
+| `GET /api/v1/songs/{song_id}` | `id`, `title`, `artist`, `youtube_video_id`, `cover_image_url`, `duration_sec`, `genre`, `sections[]` | 프론트는 `youtube_video_id`로 iframe/player 구성 |
 | `GET /api/v1/songs/last-practice` | `song.cover_image_url`, `last_challenge_id` | 프론트 호출 구현 필요 |
 
 ### 완료 및 후속 보정
@@ -152,3 +152,5 @@ DB/RDS 상태도 최신화되었다. 현재 `singrow-api`는 기존 RDS `singrow
 3. 추천 응답을 `items: [{ song, score, reason, match_reason, pitch_range_match, difficulty_match, analysis_status }]` 형태로 확장했다.
 4. 실제 추천 알고리즘은 아직 `stub`이므로 `analysis_status: "stub"`과 `method: "stub"`로 표시한다.
 5. 프론트는 `last-practice`를 홈/마이페이지의 “최근 연습 이어하기”에 사용할 수 있으나 현재 호출 구현은 없다.
+6. Swagger 응답 스키마에서 노래 객체는 `youtube_url` 대신 `youtube_video_id`를 반환하도록 정리했다.
+7. 챌린지 피드백 상세 응답은 `scores.overall/pitch/rhythm/breath`, `feedback.singrow_point`, `feedback.section_feedbacks[].category`, `pitch_graph`, `previous_comparison.overall/categories` 기준으로 정리했다.

@@ -4,6 +4,7 @@ from sqlalchemy import Float, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
+from app.utils.youtube import extract_youtube_video_id
 
 if TYPE_CHECKING:
     from app.db.models.challenge import Challenge
@@ -28,6 +29,10 @@ class Song(Base, TimestampMixin):
         "SongSection", back_populates="song", cascade="all, delete-orphan"
     )
     challenges: Mapped[list["Challenge"]] = relationship("Challenge", back_populates="song")
+
+    @property
+    def youtube_video_id(self) -> str | None:
+        return extract_youtube_video_id(self.youtube_url)
 
 
 class SongSection(Base):

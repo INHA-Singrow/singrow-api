@@ -178,12 +178,19 @@ def test_feedback_returns_scores_and_chart(client, seeded_songs, auth_headers):
     body = res.json()
     assert body["challenge_id"] == cid
     assert body["attempt_no"] == 1
-    for k in ("pitch", "rhythm", "breath", "total"):
+    assert "total" not in body["scores"]
+    for k in ("overall", "pitch", "rhythm", "breath"):
         assert body["scores"][k] > 0
-    assert body["feedback"]["summary"]
-    assert len(body["chart_data"]) > 0
-    point = body["chart_data"][0]
-    assert set(point.keys()) == {"t", "pitch_diff", "rhythm_diff", "breath_energy"}
+    assert body["feedback"]["singrow_point"]
+    section_feedbacks = body["feedback"]["section_feedbacks"]
+    assert {item["category"] for item in section_feedbacks} == {
+        "pitch",
+        "rhythm",
+        "breath",
+    }
+    assert len(body["pitch_graph"]["original"]) > 0
+    point = body["pitch_graph"]["original"][0]
+    assert set(point.keys()) == {"time", "pitch"}
 
 
 def test_feedback_no_previous_comparison_on_first_attempt(
@@ -210,15 +217,13 @@ def test_feedback_previous_comparison_on_second_attempt(
     ).json()
     pc = body["previous_comparison"]
     assert pc is not None
-    assert pc["previous_challenge_id"] == first["challenge_id"]
-    assert set(pc.keys()) >= {
-        "previous_challenge_id",
-        "pitch_diff",
-        "rhythm_diff",
-        "breath_diff",
-        "total_diff",
-        "improved_areas",
-        "regressed_areas",
+    assert first["challenge_id"]
+    assert set(pc.keys()) == {"overall", "categories"}
+    assert pc["overall"]["label"] == "종합 점수"
+    assert {item["key"] for item in pc["categories"]} == {
+        "pitch",
+        "rhythm",
+        "breath",
     }
 
 
@@ -248,7 +253,14 @@ def test_feedback_not_found(client, auth_headers):
 
 
 def test_openapi_lists_challenge_routes(client):
-    paths = client.get("/openapi.json").json()["paths"]
+    spec = client.get("/openapi.json").json()
+    paths = spec["paths"]
     assert "/api/v1/songs/{song_id}/challenges" in paths
     assert "/api/v1/challenges/{challenge_id}/status" in paths
     assert "/api/v1/challenges/{challenge_id}/feedback" in paths
+    schemas = spec["components"]["schemas"]
+    score_props = schemas["FeedbackResultScores"]["properties"]
+    assert {"overall", "pitch", "rhythm", "breath"} <= score_props.keys()
+    assert "total" not in score_props
+    section_props = schemas["SectionFeedback"]["properties"]
+    assert "category" in section_props

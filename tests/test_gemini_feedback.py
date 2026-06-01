@@ -4,8 +4,6 @@ call_gemini 는 항상 monkeypatch 로 가짜 응답을 주입한다. 실제 외
 어떤 케이스에서도 일어나지 않아야 한다.
 """
 
-import json
-
 import pytest
 
 from app.analysis.stub import StubResult
@@ -13,7 +11,7 @@ from app.analysis.vendor import gemini_feedback_lite as gfl
 from app.config import get_settings
 from app.db.models.challenge import ChallengeStatus
 from app.db.models.feedback import Feedback
-from app.services import challenge_service, gemini_feedback_service
+from app.services import gemini_feedback_service
 
 
 # ----- 서비스 단위 -----
@@ -192,8 +190,8 @@ def test_pipeline_gemini_mode_replaces_feedback_text(
         headers=auth_headers,
     )
     body = res.json()
-    assert body["scores"]["total"] is not None
-    assert body["chart_data"]  # 비어있지 않음
+    assert body["scores"]["overall"] is not None
+    assert body["pitch_graph"]["original"]  # 비어있지 않음
 
 
 def test_pipeline_gemini_failure_falls_back_to_stub(

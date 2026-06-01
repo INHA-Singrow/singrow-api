@@ -32,7 +32,7 @@
 | API prefix | `/api/v1` |
 | Swagger URL | `/docs` |
 | ReDoc URL | `/redoc` |
-| CORS | `CORS_ORIGINS` env, 기본 `http://localhost:8080,http://localhost:3000` |
+| CORS | `CORS_ORIGINS` env, 운영 프론트 `https://singrow-frontend.vercel.app`와 로컬 `5173/8080` 기준 |
 | 인증 방식 | `Authorization: Bearer <JWT>` |
 | JWT 기본 만료 | `JWT_EXPIRE_MINUTES=10080`, 7일 |
 | OAuth callback | `GOOGLE_REDIRECT_URI`, 기본 `http://localhost:8000/api/v1/oauth2/callback/google` |
@@ -175,7 +175,8 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
       "id": 1,
       "title": "Dynamite",
       "artist": "BTS",
-      "youtube_url": "https://...",
+      "youtube_video_id": "AXx3pu6YQmQ",
+      "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
       "duration_sec": 199,
       "genre": "pop"
     }
@@ -206,8 +207,8 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
     "id": 1,
     "title": "Dynamite",
     "artist": "BTS",
-    "youtube_url": "https://...",
-    "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+    "youtube_video_id": "AXx3pu6YQmQ",
+    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
     "duration_sec": 199,
     "genre": "pop"
   },
@@ -240,8 +241,8 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
         "id": 1,
         "title": "Dynamite",
         "artist": "BTS",
-        "youtube_url": "https://...",
-        "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+        "youtube_video_id": "AXx3pu6YQmQ",
+        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
         "duration_sec": 199,
         "genre": "pop"
       },
@@ -277,8 +278,8 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
   "id": 1,
   "title": "Dynamite",
   "artist": "BTS",
-  "youtube_url": "https://...",
-  "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+  "youtube_video_id": "AXx3pu6YQmQ",
+  "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
   "duration_sec": 199,
   "genre": "pop",
   "sections": [
@@ -366,7 +367,7 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
 
 ### GET `/api/v1/challenges/{challenge_id}/feedback`
 
-- 설명: 완료된 챌린지의 점수, 자연어 피드백, chart data, 이전 회차 비교.
+- 설명: 완료된 챌린지의 점수, 싱그로 포인트/구간별 피드백, pitch 그래프, 이전 회차 비교.
 - 인증: 필요.
 - Path parameter:
 
@@ -382,40 +383,73 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
   "song_id": 1,
   "attempt_no": 2,
   "is_mastered": false,
-  "completed_at": "2026-05-29T12:00:00Z",
   "scores": {
+    "overall": 87.4,
     "pitch": 88.0,
     "rhythm": 90.0,
-    "breath": 82.0,
-    "total": 87.4
+    "breath": 82.0
   },
   "feedback": {
-    "summary": "요약",
-    "pitch": "음정 피드백",
-    "rhythm": "박자 피드백",
-    "breath": "호흡 피드백"
+    "singrow_point": "전체적으로 안정적입니다.",
+    "section_feedbacks": [
+      {
+        "category": "pitch",
+        "start_time_sec": 0.0,
+        "end_time_sec": 155.2,
+        "message": "고음 구간에서 음정이 조금 흔들립니다."
+      },
+      {
+        "category": "rhythm",
+        "start_time_sec": 0.0,
+        "end_time_sec": 155.2,
+        "message": "박자는 대체로 정확합니다."
+      },
+      {
+        "category": "breath",
+        "start_time_sec": 0.0,
+        "end_time_sec": 155.2,
+        "message": "호흡 유지가 더 필요합니다."
+      }
+    ]
   },
-  "chart_data": [
-    {
-      "t": 0.0,
-      "pitch_diff": 0.0,
-      "rhythm_diff": 0.0,
-      "breath_energy": 0.5
-    }
-  ],
+  "pitch_graph": {
+    "duration": 155.2,
+    "original": [
+      {
+        "time": 0.0,
+        "pitch": null
+      }
+    ],
+    "user": [
+      {
+        "time": 0.0,
+        "pitch": null
+      }
+    ]
+  },
   "previous_comparison": {
-    "previous_challenge_id": 122,
-    "pitch_diff": 1.0,
-    "rhythm_diff": 0.5,
-    "breath_diff": -0.5,
-    "total_diff": 0.4,
-    "improved_areas": ["pitch"],
-    "regressed_areas": ["breath"]
+    "overall": {
+      "label": "종합 점수",
+      "previous": 73.0,
+      "current": 87.4,
+      "diff": 14.4
+    },
+    "categories": [
+      {
+        "key": "pitch",
+        "label": "음정",
+        "previous": 70.0,
+        "current": 88.0,
+        "diff": 18.0
+      }
+    ]
   }
 }
 ```
 
 - `previous_comparison`은 첫 시도 또는 이전 완료 기록이 없으면 `null`.
+- `section_feedbacks[].category`는 `pitch`, `rhythm`, `breath` 중 하나이다.
+- 현재 서버는 pitch 원본/사용자 그래프 데이터가 별도 계산되지 않으면 `pitch`를 `null`로 내려준다.
 - 실패:
   - `401`: 인증 없음/오류.
   - `404`: challenge 없음, 다른 사용자 challenge, feedback 없음.
@@ -445,7 +479,8 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
         "id": 1,
         "title": "Dynamite",
         "artist": "BTS",
-        "youtube_url": "https://...",
+        "youtube_video_id": "AXx3pu6YQmQ",
+        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
         "duration_sec": 199,
         "genre": "pop"
       },
@@ -572,13 +607,13 @@ Swagger `/openapi.json` 기준 `singrow-api`에서 확인된 API는 15개다.
 ## 오늘 바로 확인해야 할 핵심 이슈
 
 1. 프론트에 API 호출부가 없어서 실제 요구 endpoint와 response key가 코드에서 확정되지 않는다.
-2. Vite 기본 dev port는 보통 `5173`인데 `singrow-api` CORS 기본값은 `8080,3000`만 허용한다.
+2. CORS 허용 origin은 운영 프론트 `https://singrow-frontend.vercel.app`와 로컬 개발용 `5173/8080` 기준으로 관리한다.
 3. OAuth 성공 redirect 기본값이 `http://localhost:8080/auth/callback`인데 프론트에 해당 route가 없다.
 4. JWT는 URL fragment `token`으로 전달되지만 프론트 저장/읽기 로직이 없다.
 5. refresh token 발급/저장/재발급 API가 없다.
 6. `singrow-api` 추천/챌린지 업로드 field는 `voice_file`로 통일됐다. `singrow-backend` 독립 분석 API의 `audio`와 혼동하지 않도록 프론트 호출 대상을 명확히 해야 한다.
 7. 분석 결과 조회는 `/feedback`이며 별도 `/result` endpoint는 없다.
-8. 피드백 key는 `feedback.summary/pitch/rhythm/breath`이고 Gemini 원천 key `overallFeedback` 등과 다르다.
+8. 피드백 key는 `feedback.singrow_point`, `feedback.section_feedbacks[].category/message` 기준이다. Gemini 원천 key와 API 응답 key는 router/service에서 변환된다.
 9. history key는 `items`, `pagination`, nested `song`, `scores` 구조다. 화면 요구와 비교 필요.
 10. `singrow-backend`의 독립 API들과 `singrow-api`의 통합 endpoint 중 어느 것을 프론트가 바라볼지 결정해야 한다.
 

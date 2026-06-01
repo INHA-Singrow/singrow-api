@@ -6,6 +6,8 @@
 
 이번 정리는 `singrow-api` 운영 배포 기준으로 API 문서화, Swagger 확인, RDS 연결, Alembic migration, 기존 `songs` 데이터 이관, Swagger/ngrok 복구 결과를 한 번에 볼 수 있도록 정리한 Notion용 문서다.
 
+각 API별 Request/Response 상세 내용은 `docs/NOTION_API_DETAIL_PAGES.md` 기준으로 Notion API 페이지에 반영하면 됩니다.
+
 완료된 작업:
 
 - API 문서화 및 Swagger `/openapi.json` 기준 검증
@@ -213,8 +215,8 @@ ngrok http --url=duh-tabasco-status.ngrok-free.dev 8000
       "id": 1,
       "title": "song title",
       "artist": "artist name",
-      "youtube_url": "https://...",
-      "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+      "youtube_video_id": "AXx3pu6YQmQ",
+      "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
       "duration_sec": 0,
       "genre": "legacy"
     }
@@ -238,8 +240,8 @@ ngrok http --url=duh-tabasco-status.ngrok-free.dev 8000
         "id": 1,
         "title": "song title",
         "artist": "artist name",
-        "youtube_url": "https://...",
-        "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+        "youtube_video_id": "AXx3pu6YQmQ",
+        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
         "duration_sec": 0,
         "genre": "legacy"
       },
@@ -262,8 +264,8 @@ ngrok http --url=duh-tabasco-status.ngrok-free.dev 8000
   "id": 1,
   "title": "song title",
   "artist": "artist name",
-  "youtube_url": "https://...",
-  "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+  "youtube_video_id": "AXx3pu6YQmQ",
+  "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
   "duration_sec": 0,
   "genre": "legacy",
   "sections": [
@@ -285,8 +287,8 @@ ngrok http --url=duh-tabasco-status.ngrok-free.dev 8000
     "id": 1,
     "title": "song title",
     "artist": "artist name",
-    "youtube_url": "https://...",
-    "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+    "youtube_video_id": "AXx3pu6YQmQ",
+    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
     "duration_sec": 0,
     "genre": "legacy"
   },
@@ -312,7 +314,7 @@ formData.append("voice_file", file);
 | `id` | 신규 `songs` 테이블의 정수 PK | 사용 가능 |
 | `title` | 노래 제목 | 사용 가능 |
 | `artist` | 아티스트명 | 사용 가능 |
-| `youtube_url` | 유튜브 URL | 사용 가능 |
+| `youtube_video_id` | 유튜브 iframe/player 구성에 사용할 video id. 추출 실패 시 `null` | 사용 가능 |
 | `cover_image_url` | 노래 카드/상세 화면 커버 이미지 URL. 없으면 `null` | 사용 가능, 값 보정 필요 |
 | `duration_sec` | 곡 길이 초 단위. 이관 데이터는 현재 0 기본값 | 부분 사용 가능, 보정 필요 |
 | `genre` | 장르/legacy 매핑값. 이관 시 `gender_key` 또는 `difficulty`, 없으면 `legacy` | 부분 사용 가능, 정책 정리 필요 |

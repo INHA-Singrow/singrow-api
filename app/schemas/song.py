@@ -16,11 +16,15 @@ class SongPublic(BaseModel):
     id: int
     title: str
     artist: str
-    youtube_url: str
+    youtube_video_id: str | None = Field(
+        None,
+        description="YouTube iframe/player URL 구성에 사용할 영상 ID. 추출 실패 시 null.",
+        examples=["AXx3pu6YQmQ"],
+    )
     cover_image_url: str | None = Field(
         None,
         description="노래 카드/상세 화면에 사용할 커버 이미지 URL. 값이 없으면 null.",
-        examples=["https://img.youtube.com/vi/example/hqdefault.jpg"],
+        examples=["https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg"],
     )
     duration_sec: int
     genre: str | None = None

@@ -8,11 +8,13 @@ from app.deps import CurrentUser, DbSession
 from app.schemas.challenge import (
     ChallengeCreateResponse,
     ChallengeStatusResponse,
-    ChartPoint,
     FeedbackResponse,
-    FeedbackScores,
-    FeedbackTexts,
+    FeedbackResultScores,
+    FeedbackResultTexts,
+    PitchGraph,
+    PitchGraphPoint,
     PreviousComparison,
+    SectionFeedback,
 )
 from app.services import challenge_service, storage_service
 from app.utils.file_validator import validate_audio_upload
@@ -28,6 +30,45 @@ def _downsample(chart: list[dict], limit: int) -> list[dict]:
         return chart
     stride = max(1, len(chart) // limit)
     return chart[::stride][:limit]
+
+
+def _chart_duration(chart: list[dict]) -> float:
+    if not chart:
+        return 0.0
+    return round(max(float(point.get("t") or 0.0) for point in chart), 1)
+
+
+def _pitch_graph_from_chart(chart: list[dict]) -> PitchGraph:
+    duration = _chart_duration(chart)
+    time_points = [
+        PitchGraphPoint(time=float(point.get("t") or 0.0), pitch=None)
+        for point in chart
+    ]
+    return PitchGraph(duration=duration, original=time_points, user=time_points)
+
+
+def _section_feedbacks(feedback, duration: float) -> list[SectionFeedback]:
+    end_time = duration if duration > 0 else 0.0
+    return [
+        SectionFeedback(
+            category="pitch",
+            start_time_sec=0.0,
+            end_time_sec=end_time,
+            message=feedback.pitch_text,
+        ),
+        SectionFeedback(
+            category="rhythm",
+            start_time_sec=0.0,
+            end_time_sec=end_time,
+            message=feedback.rhythm_text,
+        ),
+        SectionFeedback(
+            category="breath",
+            start_time_sec=0.0,
+            end_time_sec=end_time,
+            message=feedback.breath_text,
+        ),
+    ]
 
 
 @song_challenges_router.post(
@@ -130,19 +171,18 @@ def get_feedback(
         song_id=challenge.song_id,
         attempt_no=challenge.attempt_no,
         is_mastered=challenge.is_mastered,
-        completed_at=challenge.completed_at,
-        scores=FeedbackScores(
+        scores=FeedbackResultScores(
+            overall=challenge.total_score or 0.0,
             pitch=challenge.pitch_score or 0.0,
             rhythm=challenge.rhythm_score or 0.0,
             breath=challenge.breath_score or 0.0,
-            total=challenge.total_score or 0.0,
         ),
-        feedback=FeedbackTexts(
-            summary=challenge.feedback.summary,
-            pitch=challenge.feedback.pitch_text,
-            rhythm=challenge.feedback.rhythm_text,
-            breath=challenge.feedback.breath_text,
+        feedback=FeedbackResultTexts(
+            singrow_point=challenge.feedback.summary,
+            section_feedbacks=_section_feedbacks(
+                challenge.feedback, _chart_duration(chart)
+            ),
         ),
-        chart_data=[ChartPoint(**p) for p in chart],
+        pitch_graph=_pitch_graph_from_chart(chart),
         previous_comparison=prev_model,
     )

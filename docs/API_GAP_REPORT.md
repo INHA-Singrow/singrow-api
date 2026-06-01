@@ -84,10 +84,10 @@ Swagger `/openapi.json` 재검증 결과:
 | 기능 | 현재 API response | gap |
 | --- | --- | --- |
 | 사용자 정보 | `/user/stats`만 있음 | 프로필용 `id`, `email`, `nickname`, `profile_image_url` 조회 endpoint 없음 |
-| 피드백 | `feedback.summary`, `feedback.pitch`, `feedback.rhythm`, `feedback.breath` | Gemini 원천은 `overallFeedback`, `pitchFeedback`, `rhythmFeedback`, `breathFeedback`, `caution` 형태. 프론트가 어느 key를 쓸지 합의 필요 |
+| 피드백 | `feedback.singrow_point`, `feedback.section_feedbacks[].category/message` | Gemini 원천은 `overallFeedback`, `pitchFeedback`, `rhythmFeedback`, `breathFeedback`, `caution` 형태이며 API 응답에서는 프론트용 key로 변환 |
 | 히스토리 | `items[].song`, `best_score`, `last_attempt_at`, `total_attempts`, `is_mastered` | 화면에서 썸네일/앨범아트/난이도/최근 점수 등 필요하면 없음 |
 | 사용자 통계 | `total_practice_time_sec`가 항상 0 | 실제 연습 시간 계산 미구현 |
-| 노래 목록 | `youtube_url`, `duration_sec`, `genre` | `singrow-backend` 검색 API의 `genderKey`, `difficulty`, `available`, `refNpzPath`와 다름 |
+| 노래 목록 | `youtube_video_id`, `cover_image_url`, `duration_sec`, `genre` | `singrow-backend` 검색 API의 `genderKey`, `difficulty`, `available`, `refNpzPath`와 다름 |
 | 분석 결과 | `/feedback`에 chart/score/feedback 통합 | raw acoustic metrics/events는 외부 응답으로 노출되지 않음 |
 | 이관된 노래 데이터 | `duration_sec=0`, `mfcc_fingerprint=empty bytea`, `genre` 임시 매핑 | 프론트 표시/추천/분석 품질에 영향 가능 |
 
@@ -206,9 +206,9 @@ Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에�
         "id": 1,
         "title": "song title",
         "artist": "artist name",
-        "youtube_url": "https://...",
+        "youtube_video_id": "AXx3pu6YQmQ",
+        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
         "genre": "ballad",
-        "cover_image_url": "https://...",
         "duration_sec": 180
       },
       "score": 0.82,
@@ -230,7 +230,8 @@ Swagger에는 있는데 기존 문서에 없던 API는 없다. 기존 문서에�
 | `id` | `songs` PK | 가능 |
 | `title` | 노래 제목 | 가능 |
 | `artist` | 아티스트명 | 가능 |
-| `youtube_url` | 유튜브 URL | 가능 |
+| `youtube_video_id` | 유튜브 iframe/player 구성용 video id | 가능 |
+| `cover_image_url` | 노래 썸네일 이미지 URL. 없으면 `null` | 가능 |
 | `duration_sec` | 곡 길이. 이관 데이터는 0 기본값 | 부분 가능 |
 | `genre` | 장르/legacy 임시 매핑 | 부분 가능 |
 | `sections` | 노래 상세 구간 | 가능 |

@@ -58,12 +58,12 @@
 | 사용자 정보 | 추가 확인 필요 | 없음 | 추가 확인 필요 | 없음 | `id`, `email`, `nickname`, `profile_image_url` | 프로필/헤더 | Yes |
 | 사용자 통계 | 추가 확인 필요 | GET | `/api/v1/user/stats` | 없음 | `total_challenges`, `total_practice_time_sec`, `mastered_songs_count`, `attempting_songs_count`, `current_streak_days`, `best_total_score`, `average_total_score` | 마이페이지 통계 카드 | Yes |
 | 노래 목록/검색 | 추가 확인 필요 | GET | `/api/v1/songs?q=&page=&size=` | `q`, `page`, `size` | `items`, `pagination` | 노래 검색/목록 | No |
-| 노래 상세 | 추가 확인 필요 | GET | `/api/v1/songs/{song_id}` | `song_id` | `id`, `title`, `artist`, `youtube_url`, `duration_sec`, `genre`, `sections` | 노래 상세/챌린지 진입 | No |
+| 노래 상세 | 추가 확인 필요 | GET | `/api/v1/songs/{song_id}` | `song_id` | `id`, `title`, `artist`, `youtube_video_id`, `cover_image_url`, `duration_sec`, `genre`, `sections` | 노래 상세/챌린지 진입 | No |
 | 노래 추천 | 추가 확인 필요 | POST | `/api/v1/songs/recommend` | multipart `voice_file` | `items`, `method` | 음색 기반 추천 결과 | No |
 | 마지막 연습곡 | 추가 확인 필요 | GET | `/api/v1/songs/last-practice` | 없음 | `song`, `last_challenge_id` | 홈/이어하기 | Yes |
 | 챌린지 생성/업로드 | 추가 확인 필요 | POST | `/api/v1/songs/{song_id}/challenges` | multipart `voice_file`, form `mode` | `challenge_id`, `status`, `attempt_no` | 녹음/업로드 완료 후 | Yes |
 | 분석 상태 조회 | 추가 확인 필요 | GET | `/api/v1/challenges/{challenge_id}/status` | `challenge_id` | `status`, `progress_percent`, `step_message`, `fail_reason` | 분석 진행 화면 polling | Yes |
-| 분석 결과/피드백 | 추가 확인 필요 | GET | `/api/v1/challenges/{challenge_id}/feedback` | `challenge_id` | `scores`, `feedback`, `chart_data`, `previous_comparison` | 결과 화면 | Yes |
+| 분석 결과/피드백 | 추가 확인 필요 | GET | `/api/v1/challenges/{challenge_id}/feedback` | `challenge_id` | `scores.overall/pitch/rhythm/breath`, `feedback.singrow_point`, `feedback.section_feedbacks`, `pitch_graph`, `previous_comparison` | 결과 화면 | Yes |
 | 히스토리 목록 | 추가 확인 필요 | GET | `/api/v1/history/songs` | `status`, `sort`, `page`, `size` | `items`, `pagination` | 히스토리 화면 | Yes |
 | 곡별 피드백 이력 | 추가 확인 필요 | GET | `/api/v1/history/songs/{song_id}/feedbacks` | `song_id`, `page`, `size` | `items`, `pagination` | 곡 상세 이력 | Yes |
 | 곡별 점수 추이 | 추가 확인 필요 | GET | `/api/v1/history/songs/{song_id}/scores` | `song_id`, `limit` | `song_id`, `items[]` | 그래프 | Yes |

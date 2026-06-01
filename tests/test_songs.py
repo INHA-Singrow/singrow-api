@@ -1,9 +1,26 @@
 import io
 
 from app.db.models.challenge import Challenge, ChallengeMode, ChallengeStatus
+from app.utils.youtube import extract_youtube_video_id
 
 
 # ----- GET /songs (list + search + pagination) -----
+
+
+def test_extract_youtube_video_id_handles_common_url_formats():
+    assert (
+        extract_youtube_video_id("https://youtu.be/AXx3pu6YQmQ?list=abc")
+        == "AXx3pu6YQmQ"
+    )
+    assert (
+        extract_youtube_video_id("https://www.youtube.com/watch?v=AXx3pu6YQmQ")
+        == "AXx3pu6YQmQ"
+    )
+    assert (
+        extract_youtube_video_id("https://www.youtube.com/embed/AXx3pu6YQmQ")
+        == "AXx3pu6YQmQ"
+    )
+    assert extract_youtube_video_id("not-a-youtube-url") is None
 
 
 def test_list_songs_empty(client):
@@ -22,6 +39,8 @@ def test_list_songs_returns_all(client, seeded_songs):
     assert body["pagination"]["total"] == len(seeded_songs)
     assert len(body["items"]) == len(seeded_songs)
     assert "cover_image_url" in body["items"][0]
+    assert "youtube_video_id" in body["items"][0]
+    assert "youtube_url" not in body["items"][0]
     titles = {item["title"] for item in body["items"]}
     assert {"Dynamite", "Spring Day", "LILAC", "Through the Night", "HYPE BOY"} <= titles
 
@@ -89,6 +108,8 @@ def test_song_detail_with_sections(client, seeded_songs):
     body = res.json()
     assert body["title"] == "Dynamite"
     assert body["artist"] == "BTS"
+    assert "youtube_video_id" in body
+    assert "youtube_url" not in body
     assert body["cover_image_url"] is None
     assert body["duration_sec"] == 199
     assert len(body["sections"]) == 2
@@ -122,8 +143,18 @@ def test_recommend_stub_returns_up_to_5(client, seeded_songs):
     assert body["method"] == "stub"
     assert 0 < len(body["items"]) <= 5
     first = body["items"][0]
-    assert {"song", "score", "reason", "match_reason", "pitch_range_match", "difficulty_match", "analysis_status"} <= first.keys()
+    assert {
+        "song",
+        "score",
+        "reason",
+        "match_reason",
+        "pitch_range_match",
+        "difficulty_match",
+        "analysis_status",
+    } <= first.keys()
     assert "cover_image_url" in first["song"]
+    assert "youtube_video_id" in first["song"]
+    assert "youtube_url" not in first["song"]
     assert first["analysis_status"] == "stub"
 
 
@@ -182,6 +213,8 @@ def test_last_practice_returns_song_when_user_has_challenge(
     assert body["song"]["id"] == song.id
     assert body["song"]["title"] == song.title
     assert "cover_image_url" in body["song"]
+    assert "youtube_video_id" in body["song"]
+    assert "youtube_url" not in body["song"]
 
 
 # ----- OpenAPI -----
@@ -195,7 +228,10 @@ def test_openapi_lists_song_routes(client):
     assert "/api/v1/songs/recommend" in paths
     assert "/api/v1/songs/last-practice" in paths
     schemas = spec["components"]["schemas"]
-    assert "cover_image_url" in schemas["SongPublic"]["properties"]
+    song_props = schemas["SongPublic"]["properties"]
+    assert "cover_image_url" in song_props
+    assert "youtube_video_id" in song_props
+    assert "youtube_url" not in song_props
     recommendation_props = schemas["SongRecommendationItem"]["properties"]
     assert {"song", "score", "reason", "match_reason", "analysis_status"} <= recommendation_props.keys()
     recommend_body = schemas[

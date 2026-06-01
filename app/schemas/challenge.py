@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -28,28 +27,53 @@ class FeedbackScores(BaseModel):
     total: float
 
 
-class FeedbackTexts(BaseModel):
-    summary: str
-    pitch: str
-    rhythm: str
-    breath: str
+class FeedbackResultScores(BaseModel):
+    overall: float
+    pitch: float
+    rhythm: float
+    breath: float
 
 
-class ChartPoint(BaseModel):
-    t: float
-    pitch_diff: float
-    rhythm_diff: float
-    breath_energy: float
+SectionFeedbackCategoryLiteral = Literal["pitch", "rhythm", "breath"]
+
+
+class SectionFeedback(BaseModel):
+    category: SectionFeedbackCategoryLiteral
+    start_time_sec: float
+    end_time_sec: float
+    message: str
+
+
+class FeedbackResultTexts(BaseModel):
+    singrow_point: str
+    section_feedbacks: list[SectionFeedback]
+
+
+class PitchGraphPoint(BaseModel):
+    time: float
+    pitch: float | None = None
+
+
+class PitchGraph(BaseModel):
+    duration: float
+    original: list[PitchGraphPoint]
+    user: list[PitchGraphPoint]
+
+
+class PreviousOverallComparison(BaseModel):
+    label: str
+    previous: float
+    current: float
+    diff: float
+
+
+class PreviousCategoryComparison(PreviousOverallComparison):
+    key: SectionFeedbackCategoryLiteral
 
 
 class PreviousComparison(BaseModel):
-    previous_challenge_id: int
-    pitch_diff: float
-    rhythm_diff: float
-    breath_diff: float
-    total_diff: float
-    improved_areas: list[str]
-    regressed_areas: list[str]
+    overall: PreviousOverallComparison
+    categories: list[PreviousCategoryComparison]
 
 
 class FeedbackResponse(BaseModel):
@@ -57,8 +81,7 @@ class FeedbackResponse(BaseModel):
     song_id: int
     attempt_no: int
     is_mastered: bool
-    completed_at: datetime | None = None
-    scores: FeedbackScores
-    feedback: FeedbackTexts
-    chart_data: list[ChartPoint]
+    scores: FeedbackResultScores
+    feedback: FeedbackResultTexts
+    pitch_graph: PitchGraph
     previous_comparison: PreviousComparison | None = None
