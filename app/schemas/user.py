@@ -17,6 +17,16 @@ class UserPublic(BaseModel):
 
 
 class UserStatsResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "total_challenges": 10,
+                "mastered_songs_count": 2,
+                "best_total_score": 92.5,
+            }
+        }
+    )
+
     total_challenges: int
     mastered_songs_count: int
     best_total_score: float | None = None
