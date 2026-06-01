@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel, ConfigDict
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -9,6 +10,7 @@ from app.routers import challenge as challenge_router
 from app.routers import history as history_router
 from app.routers import song as song_router
 from app.routers import user as user_router
+from app.schemas.challenge import FEEDBACK_RESPONSE_EXAMPLE
 
 settings = get_settings()
 
@@ -71,3 +73,35 @@ def health() -> HealthResponse:
         app=settings.app_name,
         env=settings.app_env,
     )
+
+
+def custom_openapi() -> dict:
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        routes=app.routes,
+    )
+    feedback_schema = schema.get("components", {}).get("schemas", {}).get(
+        "FeedbackResponse"
+    )
+    if feedback_schema is not None:
+        feedback_schema["example"] = FEEDBACK_RESPONSE_EXAMPLE
+
+    feedback_operation = (
+        schema.get("paths", {})
+        .get("/api/v1/challenges/{challengeId}/feedback", {})
+        .get("get")
+    )
+    if feedback_operation is not None:
+        feedback_operation["responses"]["200"]["content"]["application/json"][
+            "example"
+        ] = FEEDBACK_RESPONSE_EXAMPLE
+
+    app.openapi_schema = schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi

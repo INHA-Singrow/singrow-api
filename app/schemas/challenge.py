@@ -92,6 +92,18 @@ class FeedbackResultTexts(BaseModel):
                         "start_time_sec": 12.0,
                         "end_time_sec": 18.0,
                         "message": "고음 구간에서 음정이 조금 흔들립니다.",
+                    },
+                    {
+                        "category": "rhythm",
+                        "start_time_sec": 24.0,
+                        "end_time_sec": 30.0,
+                        "message": "박자가 원곡보다 조금 빠릅니다.",
+                    },
+                    {
+                        "category": "breath",
+                        "start_time_sec": 40.0,
+                        "end_time_sec": 46.0,
+                        "message": "호흡 유지가 더 필요합니다.",
                     }
                 ],
             }
@@ -108,7 +120,7 @@ class PitchGraphPoint(BaseModel):
     )
 
     time: float
-    pitch: float | None = None
+    pitch: float | None
 
 
 class PitchGraph(BaseModel):
@@ -116,8 +128,14 @@ class PitchGraph(BaseModel):
         json_schema_extra={
             "example": {
                 "duration": 155.2,
-                "original": [{"time": 0.0, "pitch": 60.5}],
-                "user": [{"time": 0.0, "pitch": 61.2}],
+                "original": [
+                    {"time": 0.0, "pitch": 60.5},
+                    {"time": 0.1, "pitch": None},
+                ],
+                "user": [
+                    {"time": 0.0, "pitch": 61.2},
+                    {"time": 0.1, "pitch": 61.0},
+                ],
             }
         }
     )
@@ -178,6 +196,20 @@ class PreviousComparison(BaseModel):
                         "previous": 70,
                         "current": 85,
                         "diff": 15,
+                    },
+                    {
+                        "key": "rhythm",
+                        "label": "박자",
+                        "previous": 79,
+                        "current": 77,
+                        "diff": -2,
+                    },
+                    {
+                        "key": "breath",
+                        "label": "호흡",
+                        "previous": 69,
+                        "current": 70,
+                        "diff": 1,
                     }
                 ],
             }
@@ -188,59 +220,94 @@ class PreviousComparison(BaseModel):
     categories: list[PreviousCategoryComparison]
 
 
+FEEDBACK_RESPONSE_EXAMPLE = {
+    "challenge_id": 123,
+    "song_id": 1,
+    "attempt_no": 2,
+    "is_mastered": False,
+    "scores": {
+        "overall": 82,
+        "pitch": 85,
+        "rhythm": 77,
+        "breath": 70,
+    },
+    "feedback": {
+        "singrow_point": "전체적으로 안정적입니다.",
+        "section_feedbacks": [
+            {
+                "category": "pitch",
+                "start_time_sec": 12.0,
+                "end_time_sec": 18.0,
+                "message": "고음 구간에서 음정이 조금 흔들립니다.",
+            },
+            {
+                "category": "rhythm",
+                "start_time_sec": 24.0,
+                "end_time_sec": 30.0,
+                "message": "박자가 원곡보다 조금 빠릅니다.",
+            },
+            {
+                "category": "breath",
+                "start_time_sec": 40.0,
+                "end_time_sec": 46.0,
+                "message": "호흡 유지가 더 필요합니다.",
+            },
+        ],
+    },
+    "pitch_graph": {
+        "duration": 155.2,
+        "original": [
+            {"time": 0.0, "pitch": 60.5},
+            {"time": 0.1, "pitch": None},
+        ],
+        "user": [
+            {"time": 0.0, "pitch": 61.2},
+            {"time": 0.1, "pitch": 61.0},
+        ],
+    },
+    "previous_comparison": {
+        "overall": {
+            "label": "종합 점수",
+            "previous": 73,
+            "current": 82,
+            "diff": 9,
+        },
+        "categories": [
+            {
+                "key": "pitch",
+                "label": "음정",
+                "previous": 70,
+                "current": 85,
+                "diff": 15,
+            },
+            {
+                "key": "rhythm",
+                "label": "박자",
+                "previous": 79,
+                "current": 77,
+                "diff": -2,
+            },
+            {
+                "key": "breath",
+                "label": "호흡",
+                "previous": 69,
+                "current": 70,
+                "diff": 1,
+            },
+        ],
+    },
+}
+
+
 class FeedbackResponse(BaseModel):
     model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "challenge_id": 123,
-                "song_id": 1,
-                "attempt_no": 2,
-                "scores": {
-                    "overall": 82,
-                    "pitch": 85,
-                    "rhythm": 77,
-                    "breath": 70,
-                },
-                "feedback": {
-                    "singrow_point": "전체적으로 안정적입니다.",
-                    "section_feedbacks": [
-                        {
-                            "category": "pitch",
-                            "start_time_sec": 12.0,
-                            "end_time_sec": 18.0,
-                            "message": "고음 구간에서 음정이 조금 흔들립니다.",
-                        }
-                    ],
-                },
-                "pitch_graph": {
-                    "duration": 155.2,
-                    "original": [{"time": 0.0, "pitch": 60.5}],
-                    "user": [{"time": 0.0, "pitch": 61.2}],
-                },
-                "previous_comparison": {
-                    "overall": {
-                        "label": "종합 점수",
-                        "previous": 73,
-                        "current": 82,
-                        "diff": 9,
-                    },
-                    "categories": [
-                        {
-                            "key": "pitch",
-                            "label": "음정",
-                            "previous": 70,
-                            "current": 85,
-                            "diff": 15,
-                        }
-                    ],
-                },
-            }
-        }
+        json_schema_extra={"example": FEEDBACK_RESPONSE_EXAMPLE}
     )
 
     challenge_id: int
     song_id: int
     attempt_no: int
+    is_mastered: bool
     scores: FeedbackScores
     feedback: FeedbackResultTexts
     pitch_graph: PitchGraph

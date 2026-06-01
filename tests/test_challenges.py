@@ -178,6 +178,7 @@ def test_feedback_returns_scores_and_chart(client, seeded_songs, auth_headers):
     body = res.json()
     assert body["challenge_id"] == cid
     assert body["attempt_no"] == 1
+    assert body["is_mastered"] is False
     assert "total" not in body["scores"]
     for k in ("overall", "pitch", "rhythm", "breath"):
         assert body["scores"][k] > 0
@@ -264,3 +265,5 @@ def test_openapi_lists_challenge_routes(client):
     assert "total" not in score_props
     section_props = schemas["SectionFeedback"]["properties"]
     assert "category" in section_props
+    feedback_props = schemas["FeedbackResponse"]["properties"]
+    assert "is_mastered" in feedback_props

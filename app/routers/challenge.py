@@ -174,6 +174,7 @@ def get_feedback(
         challenge_id=challenge.id,
         song_id=challenge.song_id,
         attempt_no=challenge.attempt_no,
+        is_mastered=challenge.is_mastered,
         scores=FeedbackScores(
             overall=challenge.total_score or 0.0,
             pitch=challenge.pitch_score or 0.0,
