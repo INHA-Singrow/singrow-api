@@ -29,7 +29,35 @@ def _get_oauth():
     return _oauth
 
 
-@router.get("/oauth2/authorization/google", summary="구글 소셜 로그인")
+@router.get(
+    "/oauth2/authorization/google",
+    summary="구글 소셜 로그인",
+    status_code=302,
+    response_class=RedirectResponse,
+    responses={
+        302: {
+            "description": "Google OAuth 로그인 화면으로 redirect",
+            "content": {
+                "text/plain": {
+                    "example": (
+                        "302 Redirect\n"
+                        "Location: https://accounts.google.com/..."
+                    )
+                }
+            },
+        },
+        503: {
+            "description": "OAuth 설정 없음",
+            "content": {
+                "application/json": {
+                    "example": {
+                        "detail": "Google OAuth is not configured"
+                    }
+                }
+            },
+        },
+    },
+)
 async def login_google(request: Request):
     oauth = _get_oauth()
     settings = get_settings()

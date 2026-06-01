@@ -135,3 +135,12 @@ def test_openapi_lists_auth_routes(client):
     assert "/api/v1/oauth2/authorization/google" in paths
     assert "/api/v1/oauth2/callback/google" in paths
     assert "/api/v1/auth/logout" in paths
+    login_responses = paths["/api/v1/oauth2/authorization/google"]["get"][
+        "responses"
+    ]
+    assert "302" in login_responses
+    assert "200" not in login_responses
+    assert (
+        login_responses["302"]["content"]["text/plain"]["example"]
+        == "302 Redirect\nLocation: https://accounts.google.com/..."
+    )
