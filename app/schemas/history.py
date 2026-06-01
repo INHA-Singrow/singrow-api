@@ -2,7 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.challenge import FeedbackScores
 from app.schemas.song import PAGINATION_EXAMPLE, Pagination
 
 HistoryStatusLiteral = Literal["all", "attempting", "mastered"]
@@ -12,7 +11,6 @@ SONG_HISTORY_ITEM_EXAMPLE = {
     "id": 1,
     "title": "노래 제목",
     "artist": "가수명",
-    "youtube_video_id": "AXx3pu6YQmQ",
     "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
     "recent_score": 82,
 }
@@ -21,10 +19,10 @@ FEEDBACK_HISTORY_ITEM_EXAMPLE = {
     "challenge_id": 123,
     "attempt_no": 1,
     "scores": {
-        "overall": 82,
         "pitch": 85,
         "rhythm": 77,
         "breath": 70,
+        "total": 82,
     },
     "isBestChallenge": True,
 }
@@ -43,7 +41,6 @@ class SongHistoryItem(BaseModel):
     id: int
     title: str
     artist: str
-    youtube_video_id: str | None = None
     cover_image_url: str | None = None
     recent_score: float | None = None
 
@@ -62,6 +59,24 @@ class SongHistoryListResponse(BaseModel):
     pagination: Pagination
 
 
+class FeedbackHistoryScores(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "pitch": 85,
+                "rhythm": 77,
+                "breath": 70,
+                "total": 82,
+            }
+        }
+    )
+
+    pitch: float
+    rhythm: float
+    breath: float
+    total: float
+
+
 class FeedbackHistoryItem(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -70,7 +85,7 @@ class FeedbackHistoryItem(BaseModel):
 
     challenge_id: int
     attempt_no: int
-    scores: FeedbackScores
+    scores: FeedbackHistoryScores
     is_best_challenge: bool = Field(alias="isBestChallenge")
 
 

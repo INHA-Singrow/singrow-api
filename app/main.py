@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import get_settings
@@ -10,6 +11,23 @@ from app.routers import song as song_router
 from app.routers import user as user_router
 
 settings = get_settings()
+
+
+class HealthResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "app": "Singrow",
+                "status": "ok",
+                "env": "production",
+            }
+        }
+    )
+
+    app: str
+    status: str
+    env: str
+
 
 app = FastAPI(
     title=settings.app_name,
@@ -41,6 +59,15 @@ app.include_router(history_router.router, prefix="/api/v1")
 app.include_router(user_router.router, prefix="/api/v1")
 
 
-@app.get("/api/v1/health", tags=["meta"])
-def health() -> dict[str, str]:
-    return {"status": "ok", "app": settings.app_name, "env": settings.app_env}
+@app.get(
+    "/api/v1/health",
+    tags=["meta"],
+    response_model=HealthResponse,
+    summary="서버 상태 확인",
+)
+def health() -> HealthResponse:
+    return HealthResponse(
+        status="ok",
+        app=settings.app_name,
+        env=settings.app_env,
+    )

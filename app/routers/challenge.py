@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, BackgroundTasks, File, Form, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, Path, UploadFile
 
 from app.core.exceptions import bad_request, conflict, not_found
 from app.db.models.challenge import ChallengeMode, ChallengeStatus
@@ -72,15 +72,15 @@ def _section_feedbacks(feedback, duration: float) -> list[SectionFeedback]:
 
 
 @song_challenges_router.post(
-    "/{song_id}/challenges",
+    "/{songId}/challenges",
     response_model=ChallengeCreateResponse,
-    summary="노래 도전 (음성 업로드 + stub 분석 시작)",
+    summary="챌린지 생성 - 음성파일 업로드 분석 요청",
 )
 async def create_challenge(
-    song_id: int,
     db: DbSession,
     current_user: CurrentUser,
     background: BackgroundTasks,
+    song_id: int = Path(..., alias="songId"),
     voice_file: UploadFile = File(...),
     mode: str = Form("upload"),
 ) -> ChallengeCreateResponse:
@@ -119,12 +119,14 @@ async def create_challenge(
 
 
 @challenges_router.get(
-    "/{challenge_id}/status",
+    "/{challengeId}/status",
     response_model=ChallengeStatusResponse,
-    summary="도전 진행 상태 (폴링)",
+    summary="챌린지 분석 진행 상태 조회 (로딩 단계 메시지)",
 )
 def get_status(
-    challenge_id: int, db: DbSession, current_user: CurrentUser
+    db: DbSession,
+    current_user: CurrentUser,
+    challenge_id: int = Path(..., alias="challengeId"),
 ) -> ChallengeStatusResponse:
     challenge = challenge_service.get_owned_challenge(
         db, challenge_id, current_user.id
@@ -141,12 +143,14 @@ def get_status(
 
 
 @challenges_router.get(
-    "/{challenge_id}/feedback",
+    "/{challengeId}/feedback",
     response_model=FeedbackResponse,
-    summary="도전 결과 피드백",
+    summary="챌린지 피드백 결과 조회 (점수 + 텍스트 피드백)",
 )
 def get_feedback(
-    challenge_id: int, db: DbSession, current_user: CurrentUser
+    db: DbSession,
+    current_user: CurrentUser,
+    challenge_id: int = Path(..., alias="challengeId"),
 ) -> FeedbackResponse:
     challenge = challenge_service.get_owned_challenge(
         db, challenge_id, current_user.id
@@ -170,7 +174,6 @@ def get_feedback(
         challenge_id=challenge.id,
         song_id=challenge.song_id,
         attempt_no=challenge.attempt_no,
-        is_mastered=challenge.is_mastered,
         scores=FeedbackScores(
             overall=challenge.total_score or 0.0,
             pitch=challenge.pitch_score or 0.0,

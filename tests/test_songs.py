@@ -113,14 +113,15 @@ def test_song_detail_with_sections(client, seeded_songs):
     assert body["cover_image_url"] is None
     assert "duration_sec" not in body
     assert "genre" not in body
-    assert "sections" not in body
+    assert len(body["sections"]) == 2
+    assert body["sections"][0]["label"] == "Intro"
 
 
 def test_song_detail_without_sections(client, seeded_songs):
     target = next(s for s in seeded_songs if s.title == "LILAC")
     res = client.get(f"/api/v1/songs/{target.id}")
     assert res.status_code == 200
-    assert "sections" not in res.json()
+    assert res.json()["sections"] == []
 
 
 def test_song_detail_not_found(client, seeded_songs):
@@ -142,19 +143,10 @@ def test_recommend_stub_returns_up_to_5(client, seeded_songs):
     assert body["method"] == "stub"
     assert 0 < len(body["items"]) <= 5
     first = body["items"][0]
-    assert {
-        "song",
-        "score",
-        "reason",
-        "match_reason",
-        "pitch_range_match",
-        "difficulty_match",
-        "analysis_status",
-    } <= first.keys()
+    assert set(first.keys()) == {"song"}
     assert "cover_image_url" in first["song"]
-    assert "youtube_video_id" in first["song"]
+    assert "youtube_video_id" not in first["song"]
     assert "youtube_url" not in first["song"]
-    assert first["analysis_status"] == "stub"
 
 
 def test_recommend_stub_empty_db(client):
@@ -184,7 +176,7 @@ def test_last_practice_none_when_user_has_no_challenge(client, auth_user, auth_h
     res = client.get("/api/v1/songs/last-practice", headers=auth_headers)
     assert res.status_code == 200
     body = res.json()
-    assert body == {"song": None, "last_challenge_id": None}
+    assert body == {"items": []}
 
 
 def test_last_practice_returns_song_when_user_has_challenge(
@@ -199,6 +191,7 @@ def test_last_practice_returns_song_when_user_has_challenge(
         mode=ChallengeMode.UPLOAD,
         is_mastered=False,
         progress_percent=100,
+        total_score=88.0,
     )
     db_session.add(challenge)
     db_session.flush()
@@ -208,12 +201,12 @@ def test_last_practice_returns_song_when_user_has_challenge(
     res = client.get("/api/v1/songs/last-practice", headers=auth_headers)
     assert res.status_code == 200, res.text
     body = res.json()
-    assert body["last_challenge_id"] == challenge.id
-    assert body["song"]["id"] == song.id
-    assert body["song"]["title"] == song.title
-    assert "cover_image_url" in body["song"]
-    assert "youtube_video_id" in body["song"]
-    assert "youtube_url" not in body["song"]
+    assert body["items"][0]["id"] == song.id
+    assert body["items"][0]["title"] == song.title
+    assert body["items"][0]["recent_score"] == 88.0
+    assert "cover_image_url" in body["items"][0]
+    assert "youtube_video_id" not in body["items"][0]
+    assert "youtube_url" not in body["items"][0]
 
 
 # ----- OpenAPI -----
@@ -223,7 +216,7 @@ def test_openapi_lists_song_routes(client):
     spec = client.get("/openapi.json").json()
     paths = spec["paths"]
     assert "/api/v1/songs" in paths
-    assert "/api/v1/songs/{song_id}" in paths
+    assert "/api/v1/songs/{songId}" in paths
     assert "/api/v1/songs/recommend" in paths
     assert "/api/v1/songs/last-practice" in paths
     schemas = spec["components"]["schemas"]
@@ -232,7 +225,7 @@ def test_openapi_lists_song_routes(client):
     assert "youtube_video_id" in song_props
     assert "youtube_url" not in song_props
     recommendation_props = schemas["SongRecommendationItem"]["properties"]
-    assert {"song", "score", "reason", "match_reason", "analysis_status"} <= recommendation_props.keys()
+    assert set(recommendation_props.keys()) == {"song"}
     recommend_body = schemas[
         "Body_recommend_api_v1_songs_recommend_post"
     ]["properties"]

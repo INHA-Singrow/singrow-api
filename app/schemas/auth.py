@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class GoogleUserInfo(BaseModel):
@@ -13,3 +13,17 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int = Field(..., description="seconds until expiry")
+
+
+class LogoutResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "status": "logged_out",
+                "user_id": "1",
+            }
+        }
+    )
+
+    status: str
+    user_id: str

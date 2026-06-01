@@ -1,7 +1,7 @@
-from sqlalchemy import func, or_, select
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.db.models.challenge import Challenge
+from app.db.models.challenge import Challenge, ChallengeStatus
 from app.db.models.song import Song
 from app.db.models.user import User
 
@@ -50,3 +50,36 @@ def get_last_practice_song(db: Session, user: User) -> tuple[Song | None, int | 
     if challenge is None:
         return None, None
     return challenge.song, challenge.id
+
+
+def list_continue_practice_songs(
+    db: Session, user: User, *, limit: int = 5
+) -> list[dict]:
+    rows = db.execute(
+        select(Challenge, Song)
+        .join(Song, Song.id == Challenge.song_id)
+        .where(
+            Challenge.user_id == user.id,
+            Challenge.status == ChallengeStatus.COMPLETED,
+            Challenge.total_score.is_not(None),
+        )
+        .order_by(desc(Challenge.completed_at), desc(Challenge.id))
+        .limit(limit)
+    ).all()
+
+    seen: set[int] = set()
+    items: list[dict] = []
+    for challenge, song in rows:
+        if song.id in seen:
+            continue
+        seen.add(song.id)
+        items.append(
+            {
+                "id": song.id,
+                "title": song.title,
+                "artist": song.artist,
+                "cover_image_url": song.cover_image_url,
+                "recent_score": challenge.total_score,
+            }
+        )
+    return items

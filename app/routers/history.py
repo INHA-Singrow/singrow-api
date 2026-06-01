@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Path, Query
 
 from app.core.exceptions import not_found
 from app.deps import CurrentUser, DbSession
-from app.schemas.challenge import FeedbackScores
 from app.schemas.history import (
+    FeedbackHistoryScores,
     FeedbackHistoryItem,
     FeedbackHistoryResponse,
     HistorySortLiteral,
@@ -22,7 +22,7 @@ router = APIRouter(prefix="/history", tags=["history"])
 @router.get(
     "/songs",
     response_model=SongHistoryListResponse,
-    summary="도전한 곡 히스토리 (status/sort/pagination)",
+    summary="도전 노래 목록 조회 (완창/도전중 필터)",
 )
 def list_song_history(
     db: DbSession,
@@ -40,7 +40,6 @@ def list_song_history(
             id=row["id"],
             title=row["title"],
             artist=row["artist"],
-            youtube_video_id=row["youtube_video_id"],
             cover_image_url=row["cover_image_url"],
             recent_score=row["recent_score"],
         )
@@ -58,14 +57,14 @@ def list_song_history(
 
 
 @router.get(
-    "/songs/{song_id}/feedbacks",
+    "/songs/{songId}/feedbacks",
     response_model=FeedbackHistoryResponse,
-    summary="해당 곡의 도전별 피드백 이력",
+    summary="노래별 도전 피드백 목록 조회 (피드백 탭)",
 )
 def list_feedback_history(
-    song_id: int,
     db: DbSession,
     current_user: CurrentUser,
+    song_id: int = Path(..., alias="songId"),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
 ) -> FeedbackHistoryResponse:
@@ -79,7 +78,7 @@ def list_feedback_history(
         FeedbackHistoryItem(
             challenge_id=row["challenge_id"],
             attempt_no=row["attempt_no"],
-            scores=FeedbackScores(**row["scores"]),
+            scores=FeedbackHistoryScores(**row["scores"]),
             is_best_challenge=row["is_best_challenge"],
         )
         for row in rows
@@ -96,14 +95,14 @@ def list_feedback_history(
 
 
 @router.get(
-    "/songs/{song_id}/scores",
+    "/songs/{songId}/scores",
     response_model=ScoreSeriesResponse,
-    summary="해당 곡의 점수 추이 (그래프용 시계열)",
+    summary="노래별 점수 추이 조회 (그래프 탭)",
 )
 def get_score_series(
-    song_id: int,
     db: DbSession,
     current_user: CurrentUser,
+    song_id: int = Path(..., alias="songId"),
     limit: int = Query(20, ge=1, le=100),
 ) -> ScoreSeriesResponse:
     if song_service.get_song(db, song_id) is None:

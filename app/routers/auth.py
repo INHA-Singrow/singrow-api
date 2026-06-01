@@ -2,14 +2,14 @@ import logging
 from urllib.parse import urlencode
 
 from authlib.integrations.starlette_client import OAuthError
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import RedirectResponse
 
 from app.config import get_settings
 from app.core.exceptions import service_unavailable, unauthorized
 from app.core.security import create_access_token
 from app.deps import CurrentUser, DbSession
-from app.schemas.auth import GoogleUserInfo
+from app.schemas.auth import GoogleUserInfo, LogoutResponse
 from app.services.auth_service import build_oauth, upsert_google_user
 
 logger = logging.getLogger(__name__)
@@ -29,15 +29,21 @@ def _get_oauth():
     return _oauth
 
 
-@router.get("/oauth2/authorization/google", summary="Google 로그인 시작")
+@router.get("/oauth2/authorization/google", summary="구글 소셜 로그인")
 async def login_google(request: Request):
     oauth = _get_oauth()
     settings = get_settings()
     return await oauth.google.authorize_redirect(request, settings.google_redirect_uri)
 
 
-@router.get("/oauth2/callback/google", summary="Google OAuth 콜백")
-async def callback_google(request: Request, db: DbSession):
+@router.get("/oauth2/callback/google", summary="구글 OAuth 콜백")
+async def callback_google(
+    request: Request,
+    db: DbSession,
+    code: str = Query(..., description="Google OAuth 인증 후 전달되는 authorization code"),
+    state: str = Query(..., description="OAuth 요청 검증용 state 값"),
+):
+    _ = (code, state)
     oauth = _get_oauth()
     settings = get_settings()
     try:
@@ -62,6 +68,10 @@ async def callback_google(request: Request, db: DbSession):
     return RedirectResponse(f"{settings.frontend_redirect_url}#{fragment}", status_code=302)
 
 
-@router.post("/auth/logout", summary="로그아웃 (클라이언트 토큰 폐기)")
-def logout(current_user: CurrentUser) -> dict[str, str]:
-    return {"status": "logged_out", "user_id": str(current_user.id)}
+@router.post(
+    "/auth/logout",
+    response_model=LogoutResponse,
+    summary="로그아웃",
+)
+def logout(current_user: CurrentUser) -> LogoutResponse:
+    return LogoutResponse(status="logged_out", user_id=str(current_user.id))

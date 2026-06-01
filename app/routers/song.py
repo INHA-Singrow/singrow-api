@@ -1,10 +1,12 @@
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, File, Path, Query, UploadFile
 
 from app.core.exceptions import not_found
 from app.deps import CurrentUser, DbSession
 from app.schemas.song import (
+    ContinuePracticeItem,
     LastPracticeResponse,
     Pagination,
+    RecommendedSongPublic,
     SongDetailResponse,
     SongListResponse,
     SongPublic,
@@ -16,7 +18,7 @@ from app.services import song_service
 router = APIRouter(prefix="/songs", tags=["songs"])
 
 
-@router.get("", response_model=SongListResponse, summary="노래 목록 / 검색")
+@router.get("", response_model=SongListResponse, summary="노래 목록 조회 / 키워드 검색")
 def list_songs(
     db: DbSession,
     q: str | None = Query(None, description="제목/아티스트 부분일치"),
@@ -38,20 +40,23 @@ def list_songs(
 @router.get(
     "/last-practice",
     response_model=LastPracticeResponse,
-    summary="현재 사용자의 마지막 연습곡",
+    summary="이어 연습할 곡 목록 조회",
 )
 def last_practice(db: DbSession, current_user: CurrentUser) -> LastPracticeResponse:
-    song, challenge_id = song_service.get_last_practice_song(db, current_user)
     return LastPracticeResponse(
-        song=SongPublic.model_validate(song) if song else None,
-        last_challenge_id=challenge_id,
+        items=[
+            ContinuePracticeItem(**item)
+            for item in song_service.list_continue_practice_songs(
+                db, current_user, limit=5
+            )
+        ],
     )
 
 
 @router.post(
     "/recommend",
     response_model=SongRecommendResponse,
-    summary="음성 기반 노래 추천 (현재 stub — 음원 분석 미연결)",
+    summary="목소리 기반 노래 5곡 추천 (음성파일 업로드)",
 )
 async def recommend(
     db: DbSession,
@@ -66,22 +71,19 @@ async def recommend(
     return SongRecommendResponse(
         items=[
             SongRecommendationItem(
-                song=SongPublic.model_validate(song),
-                score=max(0.0, round(0.82 - (index * 0.03), 2)),
-                reason="업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
-                match_reason="voice_stub_match",
-                pitch_range_match="unknown",
-                difficulty_match=song.genre or "legacy",
-                analysis_status="stub",
+                song=RecommendedSongPublic.model_validate(song),
             )
-            for index, song in enumerate(items)
+            for song in items
         ],
         method="stub",
     )
 
 
-@router.get("/{song_id}", response_model=SongDetailResponse, summary="노래 상세")
-def song_detail(song_id: int, db: DbSession) -> SongDetailResponse:
+@router.get("/{songId}", response_model=SongDetailResponse, summary="노래 상세 정보 조회")
+def song_detail(
+    db: DbSession,
+    song_id: int = Path(..., alias="songId"),
+) -> SongDetailResponse:
     song = song_service.get_song(db, song_id)
     if song is None:
         raise not_found(f"Song {song_id} not found")

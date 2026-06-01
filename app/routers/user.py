@@ -10,7 +10,7 @@ router = APIRouter(prefix="/user", tags=["user"])
 @router.get(
     "/stats",
     response_model=UserStatsResponse,
-    summary="현재 사용자 마이페이지 통계",
+    summary="챌린지 통계 조회",
 )
 def get_my_stats(
     db: DbSession, current_user: CurrentUser

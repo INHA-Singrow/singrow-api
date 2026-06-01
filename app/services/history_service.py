@@ -76,7 +76,6 @@ def list_user_song_history(
             "id": song.id,
             "title": song.title,
             "artist": song.artist,
-            "youtube_video_id": song.youtube_video_id,
             "cover_image_url": song.cover_image_url,
             "recent_score": db.scalar(
                 select(Challenge.total_score)
@@ -130,10 +129,10 @@ def list_feedback_history(
             "challenge_id": ch.id,
             "attempt_no": ch.attempt_no,
             "scores": {
-                "overall": ch.total_score or 0.0,
                 "pitch": ch.pitch_score or 0.0,
                 "rhythm": ch.rhythm_score or 0.0,
                 "breath": ch.breath_score or 0.0,
+                "total": ch.total_score or 0.0,
             },
             "is_best_challenge": (ch.total_score or 0.0) == best_total_score,
         }

@@ -195,7 +195,6 @@ class FeedbackResponse(BaseModel):
                 "challenge_id": 123,
                 "song_id": 1,
                 "attempt_no": 2,
-                "is_mastered": False,
                 "scores": {
                     "overall": 82,
                     "pitch": 85,
@@ -242,7 +241,6 @@ class FeedbackResponse(BaseModel):
     challenge_id: int
     song_id: int
     attempt_no: int
-    is_mastered: bool
     scores: FeedbackScores
     feedback: FeedbackResultTexts
     pitch_graph: PitchGraph

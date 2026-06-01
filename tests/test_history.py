@@ -275,7 +275,8 @@ def test_feedback_history_returns_attempt_desc(
     ).json()
     attempt_nos = [item["attempt_no"] for item in body["items"]]
     assert attempt_nos == [3, 2, 1]
-    assert body["items"][0]["scores"]["overall"] == 85.0
+    assert body["items"][0]["scores"]["total"] == 85.0
+    assert "overall" not in body["items"][0]["scores"]
     assert body["items"][0]["isBestChallenge"] is True
     assert "summary" not in body["items"][0]
     assert "completed_at" not in body["items"][0]
@@ -395,5 +396,5 @@ def test_score_series_limit(
 def test_openapi_lists_history_routes(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert "/api/v1/history/songs" in paths
-    assert "/api/v1/history/songs/{song_id}/feedbacks" in paths
-    assert "/api/v1/history/songs/{song_id}/scores" in paths
+    assert "/api/v1/history/songs/{songId}/feedbacks" in paths
+    assert "/api/v1/history/songs/{songId}/scores" in paths

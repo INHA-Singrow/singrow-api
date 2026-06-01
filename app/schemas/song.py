@@ -8,6 +8,28 @@ SONG_EXAMPLE = {
     "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
 }
 
+RECOMMEND_SONG_EXAMPLE = {
+    "id": 1,
+    "title": "노래 제목",
+    "artist": "가수명",
+    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
+}
+
+CONTINUE_PRACTICE_ITEM_EXAMPLE = {
+    "id": 1,
+    "title": "노래 제목",
+    "artist": "가수명",
+    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
+    "recent_score": 82,
+}
+
+SONG_SECTION_EXAMPLE = {
+    "id": 1,
+    "start_time_sec": 0.0,
+    "end_time_sec": 30.0,
+    "label": "verse",
+}
+
 PAGINATION_EXAMPLE = {
     "page": 1,
     "size": 20,
@@ -17,7 +39,10 @@ PAGINATION_EXAMPLE = {
 
 
 class SongSectionPublic(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={"example": SONG_SECTION_EXAMPLE},
+    )
 
     id: int
     start_time_sec: float
@@ -49,8 +74,15 @@ class SongPublic(BaseModel):
 class SongDetailResponse(SongPublic):
     model_config = ConfigDict(
         from_attributes=True,
-        json_schema_extra={"example": SONG_EXAMPLE},
+        json_schema_extra={
+            "example": {
+                **SONG_EXAMPLE,
+                "sections": [SONG_SECTION_EXAMPLE],
+            }
+        },
     )
+
+    sections: list[SongSectionPublic] = Field(default_factory=list)
 
 
 class Pagination(BaseModel):
@@ -76,28 +108,32 @@ class SongListResponse(BaseModel):
     pagination: Pagination
 
 
+class RecommendedSongPublic(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={"example": RECOMMEND_SONG_EXAMPLE},
+    )
+
+    id: int
+    title: str
+    artist: str
+    cover_image_url: str | None = Field(
+        None,
+        description="추천 카드에 사용할 노래 썸네일 이미지 URL.",
+        examples=["https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg"],
+    )
+
+
 class SongRecommendationItem(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "song": SONG_EXAMPLE,
-                "score": 0.82,
-                "reason": "업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
-                "match_reason": "voice_stub_match",
-                "pitch_range_match": "unknown",
-                "difficulty_match": "legacy",
-                "analysis_status": "stub",
+                "song": RECOMMEND_SONG_EXAMPLE,
             }
         }
     )
 
-    song: SongPublic
-    score: float = Field(..., ge=0, le=1, description="추천 매칭 점수. 현재 stub 값.")
-    reason: str = Field(..., description="프론트에 표시할 추천 이유.")
-    match_reason: str = Field(..., description="추천 근거를 식별하는 내부 코드.")
-    pitch_range_match: str = Field(..., description="음역대 매칭 상태.")
-    difficulty_match: str = Field(..., description="난이도 매칭 상태.")
-    analysis_status: str = Field(..., description="추천 분석 상태. 실제 분석 미연결 시 stub.")
+    song: RecommendedSongPublic
 
 
 class SongRecommendResponse(BaseModel):
@@ -106,13 +142,7 @@ class SongRecommendResponse(BaseModel):
             "example": {
                 "items": [
                     {
-                        "song": SONG_EXAMPLE,
-                        "score": 0.82,
-                        "reason": "업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
-                        "match_reason": "voice_stub_match",
-                        "pitch_range_match": "unknown",
-                        "difficulty_match": "legacy",
-                        "analysis_status": "stub",
+                        "song": RECOMMEND_SONG_EXAMPLE,
                     }
                 ],
                 "method": "stub",
@@ -124,15 +154,26 @@ class SongRecommendResponse(BaseModel):
     method: str = Field(..., description="추천 알고리즘 식별자. 현재는 stub.")
 
 
+class ContinuePracticeItem(BaseModel):
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={"example": CONTINUE_PRACTICE_ITEM_EXAMPLE},
+    )
+
+    id: int
+    title: str
+    artist: str
+    cover_image_url: str | None = None
+    recent_score: float | None = None
+
+
 class LastPracticeResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "song": SONG_EXAMPLE,
-                "last_challenge_id": 10,
+                "items": [CONTINUE_PRACTICE_ITEM_EXAMPLE],
             }
         }
     )
 
-    song: SongPublic | None = None
-    last_challenge_id: int | None = None
+    items: list[ContinuePracticeItem]
