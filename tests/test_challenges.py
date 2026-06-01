@@ -259,7 +259,7 @@ def test_openapi_lists_challenge_routes(client):
     assert "/api/v1/challenges/{challenge_id}/status" in paths
     assert "/api/v1/challenges/{challenge_id}/feedback" in paths
     schemas = spec["components"]["schemas"]
-    score_props = schemas["FeedbackResultScores"]["properties"]
+    score_props = schemas["FeedbackScores"]["properties"]
     assert {"overall", "pitch", "rhythm", "breath"} <= score_props.keys()
     assert "total" not in score_props
     section_props = schemas["SectionFeedback"]["properties"]

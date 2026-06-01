@@ -21,13 +21,6 @@ class ChallengeStatusResponse(BaseModel):
 
 
 class FeedbackScores(BaseModel):
-    pitch: float
-    rhythm: float
-    breath: float
-    total: float
-
-
-class FeedbackResultScores(BaseModel):
     overall: float
     pitch: float
     rhythm: float
@@ -81,7 +74,7 @@ class FeedbackResponse(BaseModel):
     song_id: int
     attempt_no: int
     is_mastered: bool
-    scores: FeedbackResultScores
+    scores: FeedbackScores
     feedback: FeedbackResultTexts
     pitch_graph: PitchGraph
     previous_comparison: PreviousComparison | None = None

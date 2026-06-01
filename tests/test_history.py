@@ -3,7 +3,6 @@ from datetime import datetime, timedelta, timezone
 
 from app.db.models.challenge import Challenge, ChallengeMode, ChallengeStatus
 from app.db.models.feedback import Feedback
-from app.db.models.user import User
 from app.schemas.auth import GoogleUserInfo
 from app.services.auth_service import upsert_google_user
 
@@ -79,7 +78,7 @@ def test_history_songs_lists_attempted_songs(
     body = client.get("/api/v1/history/songs", headers=auth_headers).json()
     assert body["pagination"]["total"] == 2
     assert len(body["items"]) == 2
-    song_ids = {item["song_id"] for item in body["items"]}
+    song_ids = {item["id"] for item in body["items"]}
     assert song_ids == {seeded_songs[0].id, seeded_songs[1].id}
 
 
@@ -97,9 +96,10 @@ def test_history_songs_aggregates_by_song(
     body = client.get("/api/v1/history/songs", headers=auth_headers).json()
     assert body["pagination"]["total"] == 1
     item = body["items"][0]
-    assert item["song_id"] == target.id
-    assert item["total_attempts"] == 3
-    assert item["best_score"] == 90.0
+    assert item["id"] == target.id
+    assert item["recent_score"] == 90.0
+    assert "total_attempts" not in item
+    assert "best_score" not in item
 
 
 def test_history_songs_sort_best(
@@ -120,7 +120,7 @@ def test_history_songs_sort_best(
     body = client.get(
         "/api/v1/history/songs?sort=best", headers=auth_headers
     ).json()
-    order = [item["song_id"] for item in body["items"]]
+    order = [item["id"] for item in body["items"]]
     assert order == [b.id, c.id, a.id]
 
 
@@ -146,7 +146,7 @@ def test_history_songs_sort_recent(
     body = client.get(
         "/api/v1/history/songs?sort=recent", headers=auth_headers
     ).json()
-    order = [item["song_id"] for item in body["items"]]
+    order = [item["id"] for item in body["items"]]
     assert order[0] == b.id  # 가장 최근
 
 
@@ -167,8 +167,8 @@ def test_history_songs_filter_mastered(
         "/api/v1/history/songs?status=mastered", headers=auth_headers
     ).json()
     assert body["pagination"]["total"] == 1
-    assert body["items"][0]["song_id"] == seeded_songs[0].id
-    assert body["items"][0]["is_mastered"] is True
+    assert body["items"][0]["id"] == seeded_songs[0].id
+    assert "is_mastered" not in body["items"][0]
 
 
 def test_history_songs_filter_attempting(
@@ -188,8 +188,8 @@ def test_history_songs_filter_attempting(
         "/api/v1/history/songs?status=attempting", headers=auth_headers
     ).json()
     assert body["pagination"]["total"] == 1
-    assert body["items"][0]["song_id"] == seeded_songs[1].id
-    assert body["items"][0]["is_mastered"] is False
+    assert body["items"][0]["id"] == seeded_songs[1].id
+    assert "is_mastered" not in body["items"][0]
 
 
 def test_history_songs_other_user_isolated(
@@ -275,7 +275,10 @@ def test_feedback_history_returns_attempt_desc(
     ).json()
     attempt_nos = [item["attempt_no"] for item in body["items"]]
     assert attempt_nos == [3, 2, 1]
-    assert body["items"][0]["scores"]["total"] == 85.0
+    assert body["items"][0]["scores"]["overall"] == 85.0
+    assert body["items"][0]["isBestChallenge"] is True
+    assert "summary" not in body["items"][0]
+    assert "completed_at" not in body["items"][0]
 
 
 def test_feedback_history_excludes_processing(

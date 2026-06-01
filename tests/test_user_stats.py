@@ -51,12 +51,8 @@ def test_user_stats_empty_returns_zeros(client, auth_headers):
     body = res.json()
     assert body == {
         "total_challenges": 0,
-        "total_practice_time_sec": 0,
         "mastered_songs_count": 0,
-        "attempting_songs_count": 0,
-        "current_streak_days": 0,
         "best_total_score": None,
-        "average_total_score": None,
     }
 
 
@@ -99,9 +95,9 @@ def test_user_stats_excludes_non_completed(
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
     assert body["total_challenges"] == 1
     assert body["best_total_score"] == 80.0
-    assert body["average_total_score"] == 80.0
     assert body["mastered_songs_count"] == 0
-    assert body["attempting_songs_count"] == 1
+    assert "average_total_score" not in body
+    assert "attempting_songs_count" not in body
 
 
 # ----- mastered_songs_count -----
@@ -133,8 +129,7 @@ def test_user_stats_mastered_songs_count(
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
     assert body["mastered_songs_count"] == 2
-    # 도전 곡 distinct 3 - mastered 2 = attempting 1
-    assert body["attempting_songs_count"] == 1
+    assert "attempting_songs_count" not in body
 
 
 # ----- attempting_songs_count: mastered 한 번이라도 있으면 mastered 곡으로 -----
@@ -157,7 +152,7 @@ def test_user_stats_attempting_excludes_once_mastered(
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
     assert body["mastered_songs_count"] == 1
-    assert body["attempting_songs_count"] == 0
+    assert "attempting_songs_count" not in body
 
 
 # ----- best / average -----
@@ -176,8 +171,7 @@ def test_user_stats_best_and_average(
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
     assert body["total_challenges"] == 3
     assert body["best_total_score"] == 90.0
-    # (70 + 85 + 90) / 3 = 81.666... → 소수점 1자리 round
-    assert body["average_total_score"] == 81.7
+    assert "average_total_score" not in body
 
 
 # ----- streak: 오늘 1건 → 1일 -----
@@ -194,7 +188,7 @@ def test_user_stats_streak_today_only(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["current_streak_days"] == 1
+    assert "current_streak_days" not in body
 
 
 # ----- streak: 오늘 + 어제 + 그저께 → 3일 -----
@@ -216,7 +210,7 @@ def test_user_stats_streak_three_consecutive_days(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["current_streak_days"] == 3
+    assert "current_streak_days" not in body
 
 
 # ----- streak: 어제만 → 1일 (오늘 X 어제 O) -----
@@ -233,7 +227,7 @@ def test_user_stats_streak_yesterday_only(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["current_streak_days"] == 1
+    assert "current_streak_days" not in body
 
 
 # ----- streak: 가장 최근이 2일 전 → 0일 (끊김) -----
@@ -250,7 +244,7 @@ def test_user_stats_streak_broken_when_most_recent_is_too_old(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["current_streak_days"] == 0
+    assert "current_streak_days" not in body
 
 
 # ----- streak: 오늘 + 어제 (+ 갭) + 4일 전 → 2일에서 끊김 -----
@@ -276,7 +270,7 @@ def test_user_stats_streak_breaks_on_gap(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["current_streak_days"] == 2
+    assert "current_streak_days" not in body
 
 
 # ----- streak: 같은 날 여러 도전 → 1일로만 카운트 -----
@@ -299,7 +293,7 @@ def test_user_stats_streak_dedupes_same_day(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["current_streak_days"] == 1
+    assert "current_streak_days" not in body
 
 
 # ----- 다른 사용자 데이터 격리 -----
@@ -325,9 +319,9 @@ def test_user_stats_other_user_data_isolated(
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
     assert body["total_challenges"] == 0
     assert body["mastered_songs_count"] == 0
-    assert body["attempting_songs_count"] == 0
     assert body["best_total_score"] is None
-    assert body["average_total_score"] is None
+    assert "attempting_songs_count" not in body
+    assert "average_total_score" not in body
 
 
 # ----- total_practice_time_sec 은 항상 0 (Step 7 통합 전) -----
@@ -343,7 +337,7 @@ def test_user_stats_practice_time_is_zero_for_now(
     db_session.commit()
 
     body = client.get("/api/v1/user/stats", headers=auth_headers).json()
-    assert body["total_practice_time_sec"] == 0
+    assert "total_practice_time_sec" not in body
 
 
 # ----- OpenAPI 노출 -----

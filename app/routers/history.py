@@ -13,7 +13,7 @@ from app.schemas.history import (
     SongHistoryItem,
     SongHistoryListResponse,
 )
-from app.schemas.song import Pagination, SongPublic
+from app.schemas.song import Pagination
 from app.services import history_service, song_service
 
 router = APIRouter(prefix="/history", tags=["history"])
@@ -37,12 +37,12 @@ def list_song_history(
     )
     items = [
         SongHistoryItem(
-            song_id=row["song_id"],
-            song=SongPublic.model_validate(row["song"]),
-            best_score=row["best_score"],
-            last_attempt_at=row["last_attempt_at"],
-            total_attempts=row["total_attempts"],
-            is_mastered=row["is_mastered"],
+            id=row["id"],
+            title=row["title"],
+            artist=row["artist"],
+            youtube_video_id=row["youtube_video_id"],
+            cover_image_url=row["cover_image_url"],
+            recent_score=row["recent_score"],
         )
         for row in rows
     ]
@@ -79,9 +79,8 @@ def list_feedback_history(
         FeedbackHistoryItem(
             challenge_id=row["challenge_id"],
             attempt_no=row["attempt_no"],
-            completed_at=row["completed_at"],
             scores=FeedbackScores(**row["scores"]),
-            summary=row["summary"],
+            is_best_challenge=row["is_best_challenge"],
         )
         for row in rows
     ]

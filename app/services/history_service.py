@@ -73,14 +73,24 @@ def list_user_song_history(
 
     items = [
         {
-            "song_id": song.id,
-            "song": song,
-            "best_score": best,
-            "last_attempt_at": last_at,
-            "total_attempts": int(total_attempts),
-            "is_mastered": bool(mflag),
+            "id": song.id,
+            "title": song.title,
+            "artist": song.artist,
+            "youtube_video_id": song.youtube_video_id,
+            "cover_image_url": song.cover_image_url,
+            "recent_score": db.scalar(
+                select(Challenge.total_score)
+                .where(
+                    Challenge.user_id == user.id,
+                    Challenge.song_id == song.id,
+                    Challenge.status == ChallengeStatus.COMPLETED,
+                    Challenge.total_score.is_not(None),
+                )
+                .order_by(desc(Challenge.completed_at), desc(Challenge.id))
+                .limit(1)
+            ),
         }
-        for (song, best, last_at, total_attempts, mflag) in rows
+        for (song, _best, _last_at, _total_attempts, _mflag) in rows
     ]
     return items, int(total)
 
@@ -101,6 +111,10 @@ def list_feedback_history(
     total = (
         db.scalar(select(func.count(Challenge.id)).where(*base_where)) or 0
     )
+    best_total_score = (
+        db.scalar(select(func.max(Challenge.total_score)).where(*base_where))
+        or 0.0
+    )
 
     rows = db.execute(
         select(Challenge, Feedback)
@@ -115,14 +129,13 @@ def list_feedback_history(
         {
             "challenge_id": ch.id,
             "attempt_no": ch.attempt_no,
-            "completed_at": ch.completed_at,
             "scores": {
+                "overall": ch.total_score or 0.0,
                 "pitch": ch.pitch_score or 0.0,
                 "rhythm": ch.rhythm_score or 0.0,
                 "breath": ch.breath_score or 0.0,
-                "total": ch.total_score or 0.0,
             },
-            "summary": fb.summary,
+            "is_best_challenge": (ch.total_score or 0.0) == best_total_score,
         }
         for (ch, fb) in rows
     ]
@@ -152,10 +165,6 @@ def get_score_series(
     return [
         {
             "attempt_no": ch.attempt_no,
-            "completed_at": ch.completed_at,
-            "pitch": ch.pitch_score or 0.0,
-            "rhythm": ch.rhythm_score or 0.0,
-            "breath": ch.breath_score or 0.0,
             "total": ch.total_score or 0.0,
         }
         for ch in rows

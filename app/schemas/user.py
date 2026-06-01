@@ -18,9 +18,5 @@ class UserPublic(BaseModel):
 
 class UserStatsResponse(BaseModel):
     total_challenges: int
-    total_practice_time_sec: int
     mastered_songs_count: int
-    attempting_songs_count: int
-    current_streak_days: int
     best_total_score: float | None = None
-    average_total_score: float | None = None

@@ -111,17 +111,16 @@ def test_song_detail_with_sections(client, seeded_songs):
     assert "youtube_video_id" in body
     assert "youtube_url" not in body
     assert body["cover_image_url"] is None
-    assert body["duration_sec"] == 199
-    assert len(body["sections"]) == 2
-    labels = [sec["label"] for sec in body["sections"]]
-    assert "Intro" in labels
+    assert "duration_sec" not in body
+    assert "genre" not in body
+    assert "sections" not in body
 
 
 def test_song_detail_without_sections(client, seeded_songs):
     target = next(s for s in seeded_songs if s.title == "LILAC")
     res = client.get(f"/api/v1/songs/{target.id}")
     assert res.status_code == 200
-    assert res.json()["sections"] == []
+    assert "sections" not in res.json()
 
 
 def test_song_detail_not_found(client, seeded_songs):

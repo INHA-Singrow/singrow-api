@@ -253,8 +253,6 @@ Location: {FRONTEND_REDIRECT_URL}#token=ACCESS_TOKEN&token_type=bearer&expires_i
 | `items[].artist` | string | 아티스트명 |
 | `items[].youtube_video_id` | string \| null | 유튜브 iframe/player 구성용 video id. 추출 실패 시 null |
 | `items[].cover_image_url` | string \| null | 커버 이미지 URL. 없으면 null |
-| `items[].duration_sec` | integer | 곡 길이 초 |
-| `items[].genre` | string \| null | 장르/legacy 매핑값 |
 | `pagination` | object | 페이지 정보 |
 | `pagination.page` | integer | 현재 페이지 |
 | `pagination.size` | integer | 페이지 크기 |
@@ -270,9 +268,7 @@ Location: {FRONTEND_REDIRECT_URL}#token=ACCESS_TOKEN&token_type=bearer&expires_i
       "title": "노래 제목",
       "artist": "가수",
       "youtube_video_id": "AXx3pu6YQmQ",
-      "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
-      "duration_sec": 180,
-      "genre": "legacy"
+      "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg"
     }
   ],
   "pagination": {
@@ -290,7 +286,6 @@ Location: {FRONTEND_REDIRECT_URL}#token=ACCESS_TOKEN&token_type=bearer&expires_i
 | `items` | array | 노래 카드 목록 | 목록 렌더링 |
 | `items[].youtube_video_id` | string \| null | 유튜브 영상 ID | iframe/player 구성 |
 | `items[].cover_image_url` | string \| null | 노래 이미지 | 카드 썸네일 |
-| `items[].duration_sec` | integer | 곡 길이 | 카드/상세 표시 |
 | `pagination` | object | 페이지네이션 | 더보기/페이지 이동 |
 
 ### 예외 응답
@@ -344,13 +339,6 @@ Location: {FRONTEND_REDIRECT_URL}#token=ACCESS_TOKEN&token_type=bearer&expires_i
 | `artist` | string | 아티스트명 |
 | `youtube_video_id` | string \| null | 유튜브 iframe/player 구성용 video id. 추출 실패 시 null |
 | `cover_image_url` | string \| null | 커버 이미지 URL |
-| `duration_sec` | integer | 곡 길이 초 |
-| `genre` | string \| null | 장르 |
-| `sections` | array | 노래 구간 목록 |
-| `sections[].id` | integer | 구간 id |
-| `sections[].start_time_sec` | number | 구간 시작 초 |
-| `sections[].end_time_sec` | number | 구간 종료 초 |
-| `sections[].label` | string | 구간 라벨 |
 
 ### 성공 응답 예시
 ```json
@@ -359,17 +347,7 @@ Location: {FRONTEND_REDIRECT_URL}#token=ACCESS_TOKEN&token_type=bearer&expires_i
   "title": "노래 제목",
   "artist": "가수",
   "youtube_video_id": "AXx3pu6YQmQ",
-  "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
-  "duration_sec": 180,
-  "genre": "legacy",
-  "sections": [
-    {
-      "id": 1,
-      "start_time_sec": 0,
-      "end_time_sec": 30,
-      "label": "verse"
-    }
-  ]
+  "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg"
 }
 ```
 
@@ -379,7 +357,6 @@ Location: {FRONTEND_REDIRECT_URL}#token=ACCESS_TOKEN&token_type=bearer&expires_i
 | `title`, `artist` | string | 곡 기본 정보 | 상세 헤더 |
 | `youtube_video_id` | string \| null | 유튜브 영상 ID | iframe/player 구성 |
 | `cover_image_url` | string \| null | 커버 이미지 | 상세 이미지 |
-| `sections` | array | 구간 정보 | 구간 UI/연습 구간 표시 |
 
 ### 예외 응답
 | Status | 발생 상황 | 응답 예시/설명 |
@@ -458,9 +435,7 @@ formData.append("voice_file", file);
         "title": "노래 제목",
         "artist": "가수",
         "youtube_video_id": "AXx3pu6YQmQ",
-        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
-        "duration_sec": 180,
-        "genre": "legacy"
+        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg"
       },
       "score": 0.82,
       "reason": "업로드한 음성과 곡의 음역/난이도 특성이 유사하여 추천되었습니다.",
@@ -546,9 +521,7 @@ formData.append("voice_file", file);
     "title": "노래 제목",
     "artist": "가수",
     "youtube_video_id": "AXx3pu6YQmQ",
-    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
-    "duration_sec": 180,
-    "genre": "legacy"
+    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg"
   },
   "last_challenge_id": 10
 }
@@ -944,12 +917,12 @@ formData.append("mode", "upload");
 | 변수명 | Type | Description |
 |---|---|---|
 | `items` | array | 곡별 히스토리 목록 |
-| `items[].song_id` | integer | 노래 id |
-| `items[].song` | object | 노래 정보. `youtube_video_id`, `cover_image_url` 포함 |
-| `items[].best_score` | number \| null | 최고 점수 |
-| `items[].last_attempt_at` | string \| null | 마지막 시도 시각 |
-| `items[].total_attempts` | integer | 총 시도 횟수 |
-| `items[].is_mastered` | boolean | 마스터 여부 |
+| `items[].id` | integer | 노래 id |
+| `items[].title` | string | 노래 제목 |
+| `items[].artist` | string | 아티스트명 |
+| `items[].youtube_video_id` | string \| null | 유튜브 video id |
+| `items[].cover_image_url` | string \| null | 커버 이미지 URL |
+| `items[].recent_score` | number \| null | 해당 곡의 가장 최근 연습 회차 점수 |
 | `pagination` | object | 페이지 정보 |
 
 ### 성공 응답 예시
@@ -957,20 +930,12 @@ formData.append("mode", "upload");
 {
   "items": [
     {
-      "song_id": 1,
-      "song": {
-        "id": 1,
-        "title": "노래 제목",
-        "artist": "가수",
-        "youtube_video_id": "AXx3pu6YQmQ",
-        "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
-        "duration_sec": 180,
-        "genre": "legacy"
-      },
-      "best_score": 88.5,
-      "last_attempt_at": "2026-05-29T12:00:00",
-      "total_attempts": 3,
-      "is_mastered": false
+      "id": 1,
+      "title": "노래 제목",
+      "artist": "가수",
+      "youtube_video_id": "AXx3pu6YQmQ",
+      "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
+      "recent_score": 88.5
     }
   ],
   "pagination": {
@@ -985,10 +950,8 @@ formData.append("mode", "upload");
 ### 성공 응답 key 설명
 | key | Type | 의미 | 프론트 사용처 |
 |---|---|---|---|
-| `items[].song` | object | 곡 정보 | 히스토리 카드 |
-| `best_score` | number \| null | 최고 점수 | 카드 점수 |
-| `last_attempt_at` | string \| null | 최근 시도 | 정렬/표시 |
-| `total_attempts` | integer | 누적 시도 | 히스토리 표시 |
+| `items[]` | object | 곡 정보와 최근 점수 | 히스토리 카드 |
+| `recent_score` | number \| null | 가장 최근 연습 회차 점수 | 카드 점수 |
 
 ### 예외 응답
 | Status | 발생 상황 | 응답 예시/설명 |
@@ -1040,9 +1003,12 @@ formData.append("mode", "upload");
 | `items` | array | 피드백 이력 |
 | `items[].challenge_id` | integer | 챌린지 id |
 | `items[].attempt_no` | integer | 시도 번호 |
-| `items[].completed_at` | string \| null | 완료 시각 |
 | `items[].scores` | object | 점수 |
-| `items[].summary` | string | 요약 피드백 |
+| `items[].scores.overall` | number | 종합 점수 |
+| `items[].scores.pitch` | number | 음정 점수 |
+| `items[].scores.rhythm` | number | 박자 점수 |
+| `items[].scores.breath` | number | 호흡 점수 |
+| `items[].isBestChallenge` | boolean | 해당 곡의 최고 점수 회차 여부 |
 | `pagination` | object | 페이지 정보 |
 
 ### 성공 응답 예시
@@ -1052,14 +1018,13 @@ formData.append("mode", "upload");
     {
       "challenge_id": 123,
       "attempt_no": 1,
-      "completed_at": "2026-05-29T12:00:00",
       "scores": {
+        "overall": 80.0,
         "pitch": 82.5,
         "rhythm": 78.0,
-        "breath": 75.0,
-        "total": 80.0
+        "breath": 75.0
       },
-      "summary": "전체적으로 안정적입니다."
+      "isBestChallenge": true
     }
   ],
   "pagination": {
@@ -1077,7 +1042,7 @@ formData.append("mode", "upload");
 | `challenge_id` | integer | 결과 상세 조회 id | 상세 이동 |
 | `attempt_no` | integer | 시도 번호 | 회차 표시 |
 | `scores` | object | 영역별 점수 | 점수 표시 |
-| `summary` | string | 요약 피드백 | 리스트 카드 |
+| `isBestChallenge` | boolean | 최고 점수 회차 여부 | 최고 기록 표시 |
 
 ### 예외 응답
 | Status | 발생 상황 | 응답 예시/설명 |
@@ -1129,10 +1094,6 @@ formData.append("mode", "upload");
 | `song_id` | integer | 노래 id |
 | `items` | array | 점수 시계열 |
 | `items[].attempt_no` | integer | 시도 번호 |
-| `items[].completed_at` | string \| null | 완료 시각 |
-| `items[].pitch` | number | 음정 점수 |
-| `items[].rhythm` | number | 박자 점수 |
-| `items[].breath` | number | 호흡 점수 |
 | `items[].total` | number | 총점 |
 
 ### 성공 응답 예시
@@ -1142,10 +1103,6 @@ formData.append("mode", "upload");
   "items": [
     {
       "attempt_no": 1,
-      "completed_at": "2026-05-29T12:00:00",
-      "pitch": 82.5,
-      "rhythm": 78.0,
-      "breath": 75.0,
       "total": 80.0
     }
   ]
@@ -1157,7 +1114,7 @@ formData.append("mode", "upload");
 |---|---|---|---|
 | `items` | array | 점수 변화 목록 | 그래프 |
 | `attempt_no` | integer | 시도 번호 | x축/라벨 |
-| `pitch`, `rhythm`, `breath`, `total` | number | 점수 | 그래프 series |
+| `total` | number | 총점 | 그래프 series |
 
 ### 예외 응답
 | Status | 발생 상황 | 응답 예시/설명 |
@@ -1207,23 +1164,15 @@ formData.append("mode", "upload");
 | 변수명 | Type | Description |
 |---|---|---|
 | `total_challenges` | integer | 총 챌린지 수 |
-| `total_practice_time_sec` | integer | 총 연습 시간 초 |
 | `mastered_songs_count` | integer | 마스터한 곡 수 |
-| `attempting_songs_count` | integer | 연습 중인 곡 수 |
-| `current_streak_days` | integer | 현재 연속 연습일 |
 | `best_total_score` | number \| null | 최고 총점 |
-| `average_total_score` | number \| null | 평균 총점 |
 
 ### 성공 응답 예시
 ```json
 {
   "total_challenges": 10,
-  "total_practice_time_sec": 0,
   "mastered_songs_count": 2,
-  "attempting_songs_count": 5,
-  "current_streak_days": 3,
-  "best_total_score": 92.5,
-  "average_total_score": 81.2
+  "best_total_score": 92.5
 }
 ```
 
@@ -1231,12 +1180,8 @@ formData.append("mode", "upload");
 | key | Type | 의미 | 프론트 사용처 |
 |---|---|---|---|
 | `total_challenges` | integer | 누적 도전 수 | 통계 카드 |
-| `total_practice_time_sec` | integer | 누적 연습 시간 | 통계 카드. 현재 계산값 확인 필요 |
 | `mastered_songs_count` | integer | 마스터 곡 수 | 통계 카드 |
-| `attempting_songs_count` | integer | 연습 중 곡 수 | 통계 카드 |
-| `current_streak_days` | integer | 연속 연습일 | streak 표시 |
 | `best_total_score` | number \| null | 최고 점수 | 통계 카드 |
-| `average_total_score` | number \| null | 평균 점수 | 통계 카드 |
 
 ### 예외 응답
 | Status | 발생 상황 | 응답 예시/설명 |
@@ -1245,7 +1190,7 @@ formData.append("mode", "upload");
 
 ### 참고 사항
 - 인증 필요한 API는 Authorization header에 Bearer token이 필요합니다.
-- `total_practice_time_sec`는 현재 서비스 로직상 0일 수 있어 후속 계산 로직 확인이 필요합니다.
+- 팀원 피드백 기준으로 현재 Swagger 응답은 실제 화면에서 쓰는 통계 key만 남겼습니다.
 
 ---
 

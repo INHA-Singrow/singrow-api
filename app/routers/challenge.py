@@ -9,7 +9,7 @@ from app.schemas.challenge import (
     ChallengeCreateResponse,
     ChallengeStatusResponse,
     FeedbackResponse,
-    FeedbackResultScores,
+    FeedbackScores,
     FeedbackResultTexts,
     PitchGraph,
     PitchGraphPoint,
@@ -171,7 +171,7 @@ def get_feedback(
         song_id=challenge.song_id,
         attempt_no=challenge.attempt_no,
         is_mastered=challenge.is_mastered,
-        scores=FeedbackResultScores(
+        scores=FeedbackScores(
             overall=challenge.total_score or 0.0,
             pitch=challenge.pitch_score or 0.0,
             rhythm=challenge.rhythm_score or 0.0,
