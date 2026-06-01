@@ -6,7 +6,6 @@ from app.schemas.song import (
     ContinuePracticeItem,
     LastPracticeResponse,
     Pagination,
-    RecommendedSongPublic,
     SongDetailResponse,
     SongListResponse,
     SongPublic,
@@ -71,11 +70,14 @@ async def recommend(
     return SongRecommendResponse(
         items=[
             SongRecommendationItem(
-                song=RecommendedSongPublic.model_validate(song),
+                id=song.id,
+                title=song.title,
+                artist=song.artist,
+                cover_image_url=song.cover_image_url,
+                rank=rank,
             )
-            for song in items
+            for rank, song in enumerate(items, start=1)
         ],
-        method="stub",
     )
 
 

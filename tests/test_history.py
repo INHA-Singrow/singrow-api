@@ -59,7 +59,7 @@ def test_history_songs_empty(client, auth_headers):
     assert res.status_code == 200
     body = res.json()
     assert body["items"] == []
-    assert body["pagination"]["total"] == 0
+    assert "pagination" not in body
 
 
 def test_history_songs_lists_attempted_songs(
@@ -76,7 +76,6 @@ def test_history_songs_lists_attempted_songs(
     db_session.commit()
 
     body = client.get("/api/v1/history/songs", headers=auth_headers).json()
-    assert body["pagination"]["total"] == 2
     assert len(body["items"]) == 2
     song_ids = {item["id"] for item in body["items"]}
     assert song_ids == {seeded_songs[0].id, seeded_songs[1].id}
@@ -94,7 +93,7 @@ def test_history_songs_aggregates_by_song(
     db_session.commit()
 
     body = client.get("/api/v1/history/songs", headers=auth_headers).json()
-    assert body["pagination"]["total"] == 1
+    assert len(body["items"]) == 1
     item = body["items"][0]
     assert item["id"] == target.id
     assert item["recent_score"] == 90.0
@@ -166,7 +165,7 @@ def test_history_songs_filter_mastered(
     body = client.get(
         "/api/v1/history/songs?status=mastered", headers=auth_headers
     ).json()
-    assert body["pagination"]["total"] == 1
+    assert len(body["items"]) == 1
     assert body["items"][0]["id"] == seeded_songs[0].id
     assert "is_mastered" not in body["items"][0]
 
@@ -187,7 +186,7 @@ def test_history_songs_filter_attempting(
     body = client.get(
         "/api/v1/history/songs?status=attempting", headers=auth_headers
     ).json()
-    assert body["pagination"]["total"] == 1
+    assert len(body["items"]) == 1
     assert body["items"][0]["id"] == seeded_songs[1].id
     assert "is_mastered" not in body["items"][0]
 
@@ -206,7 +205,7 @@ def test_history_songs_other_user_isolated(
 
     body = client.get("/api/v1/history/songs", headers=auth_headers).json()
     assert body["items"] == []
-    assert body["pagination"]["total"] == 0
+    assert "pagination" not in body
 
 
 def test_history_songs_pagination(
@@ -222,12 +221,8 @@ def test_history_songs_pagination(
     body = client.get(
         "/api/v1/history/songs?page=1&size=2", headers=auth_headers
     ).json()
-    assert body["pagination"] == {
-        "page": 1,
-        "size": 2,
-        "total": len(seeded_songs),
-        "has_next": True,
-    }
+    assert len(body["items"]) == 2
+    assert "pagination" not in body
 
 
 def test_history_songs_invalid_page(client, auth_headers):
@@ -305,7 +300,7 @@ def test_feedback_history_excludes_processing(
     body = client.get(
         f"/api/v1/history/songs/{song.id}/feedbacks", headers=auth_headers
     ).json()
-    assert body["pagination"]["total"] == 1
+    assert len(body["items"]) == 1
     assert body["items"][0]["attempt_no"] == 1
 
 
@@ -348,7 +343,6 @@ def test_score_series_empty(client, seeded_songs, auth_headers):
     )
     assert res.status_code == 200
     body = res.json()
-    assert body["song_id"] == seeded_songs[0].id
     assert body["items"] == []
 
 

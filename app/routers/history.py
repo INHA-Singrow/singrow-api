@@ -13,7 +13,6 @@ from app.schemas.history import (
     SongHistoryItem,
     SongHistoryListResponse,
 )
-from app.schemas.song import Pagination
 from app.services import history_service, song_service
 
 router = APIRouter(prefix="/history", tags=["history"])
@@ -32,7 +31,7 @@ def list_song_history(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
 ) -> SongHistoryListResponse:
-    rows, total = history_service.list_user_song_history(
+    rows, _total = history_service.list_user_song_history(
         db, current_user, status=status, sort=sort, page=page, size=size
     )
     items = [
@@ -45,15 +44,7 @@ def list_song_history(
         )
         for row in rows
     ]
-    return SongHistoryListResponse(
-        items=items,
-        pagination=Pagination(
-            page=page,
-            size=size,
-            total=total,
-            has_next=page * size < total,
-        ),
-    )
+    return SongHistoryListResponse(items=items)
 
 
 @router.get(
@@ -71,7 +62,7 @@ def list_feedback_history(
     if song_service.get_song(db, song_id) is None:
         raise not_found(f"Song {song_id} not found")
 
-    rows, total = history_service.list_feedback_history(
+    rows, _total = history_service.list_feedback_history(
         db, current_user, song_id, page=page, size=size
     )
     items = [
@@ -83,15 +74,7 @@ def list_feedback_history(
         )
         for row in rows
     ]
-    return FeedbackHistoryResponse(
-        items=items,
-        pagination=Pagination(
-            page=page,
-            size=size,
-            total=total,
-            has_next=page * size < total,
-        ),
-    )
+    return FeedbackHistoryResponse(items=items)
 
 
 @router.get(
@@ -111,7 +94,4 @@ def get_score_series(
     rows = history_service.get_score_series(
         db, current_user, song_id, limit=limit
     )
-    return ScoreSeriesResponse(
-        song_id=song_id,
-        items=[ScorePoint(**row) for row in rows],
-    )
+    return ScoreSeriesResponse(items=[ScorePoint(**row) for row in rows])

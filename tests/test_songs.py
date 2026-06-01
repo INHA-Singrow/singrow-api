@@ -140,13 +140,19 @@ def test_recommend_stub_returns_up_to_5(client, seeded_songs):
     )
     assert res.status_code == 200, res.text
     body = res.json()
-    assert body["method"] == "stub"
+    assert "method" not in body
     assert 0 < len(body["items"]) <= 5
     first = body["items"][0]
-    assert set(first.keys()) == {"song"}
-    assert "cover_image_url" in first["song"]
-    assert "youtube_video_id" not in first["song"]
-    assert "youtube_url" not in first["song"]
+    assert set(first.keys()) == {
+        "id",
+        "title",
+        "artist",
+        "cover_image_url",
+        "rank",
+    }
+    assert first["rank"] == 1
+    assert "youtube_video_id" not in first
+    assert "youtube_url" not in first
 
 
 def test_recommend_stub_empty_db(client):
@@ -225,7 +231,13 @@ def test_openapi_lists_song_routes(client):
     assert "youtube_video_id" in song_props
     assert "youtube_url" not in song_props
     recommendation_props = schemas["SongRecommendationItem"]["properties"]
-    assert set(recommendation_props.keys()) == {"song"}
+    assert set(recommendation_props.keys()) == {
+        "id",
+        "title",
+        "artist",
+        "cover_image_url",
+        "rank",
+    }
     recommend_body = schemas[
         "Body_recommend_api_v1_songs_recommend_post"
     ]["properties"]

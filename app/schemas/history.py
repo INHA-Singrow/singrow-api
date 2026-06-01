@@ -2,8 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.song import PAGINATION_EXAMPLE, Pagination
-
 HistoryStatusLiteral = Literal["all", "attempting", "mastered"]
 HistorySortLiteral = Literal["recent", "best"]
 
@@ -11,7 +9,7 @@ SONG_HISTORY_ITEM_EXAMPLE = {
     "id": 1,
     "title": "노래 제목",
     "artist": "가수명",
-    "cover_image_url": "https://img.youtube.com/vi/AXx3pu6YQmQ/hqdefault.jpg",
+    "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
     "recent_score": 82,
 }
 
@@ -29,7 +27,14 @@ FEEDBACK_HISTORY_ITEM_EXAMPLE = {
 
 SCORE_POINT_EXAMPLE = {
     "attempt_no": 1,
-    "total": 82,
+    "total": 80.0,
+}
+
+SCORE_SERIES_EXAMPLE = {
+    "items": [
+        {"attempt_no": 1, "total": 80.0},
+        {"attempt_no": 2, "total": 86.0},
+    ]
 }
 
 
@@ -50,13 +55,11 @@ class SongHistoryListResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "items": [SONG_HISTORY_ITEM_EXAMPLE],
-                "pagination": PAGINATION_EXAMPLE,
             }
         }
     )
 
     items: list[SongHistoryItem]
-    pagination: Pagination
 
 
 class FeedbackHistoryScores(BaseModel):
@@ -94,13 +97,11 @@ class FeedbackHistoryResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "items": [FEEDBACK_HISTORY_ITEM_EXAMPLE],
-                "pagination": PAGINATION_EXAMPLE,
             }
         }
     )
 
     items: list[FeedbackHistoryItem]
-    pagination: Pagination
 
 
 class ScorePoint(BaseModel):
@@ -112,16 +113,7 @@ class ScorePoint(BaseModel):
 
 class ScoreSeriesResponse(BaseModel):
     model_config = ConfigDict(
-        json_schema_extra={
-            "example": {
-                "song_id": 1,
-                "items": [
-                    {"attempt_no": 1, "total": 72},
-                    {"attempt_no": 2, "total": 82},
-                ],
-            }
-        }
+        json_schema_extra={"example": SCORE_SERIES_EXAMPLE}
     )
 
-    song_id: int
     items: list[ScorePoint]
