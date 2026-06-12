@@ -6,7 +6,7 @@ from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
 from app.analysis import engine as analysis_engine
-from app.analysis.result import AnalysisError
+from app.analysis.result import AnalysisError, is_master_score
 from app.config import get_settings
 from app.db import session as _session_module
 from app.db.models.challenge import Challenge, ChallengeMode, ChallengeStatus
@@ -108,7 +108,7 @@ def run_analysis_pipeline(challenge_id: int) -> None:
         challenge.rhythm_score = result.rhythm_score
         challenge.breath_score = result.breath_score
         challenge.total_score = result.total_score
-        challenge.is_mastered = result.total_score >= 92.0
+        challenge.is_mastered = is_master_score(result.total_score)
         challenge.status = ChallengeStatus.COMPLETED
         challenge.progress_percent = 100
         challenge.step_message = "완료"

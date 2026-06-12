@@ -120,6 +120,12 @@ LOGOUT_EXAMPLE = {
     "user_id": "1",
 }
 
+USER_ME_EXAMPLE = {
+    "id": 1,
+    "name": "손하은",
+    "email": "son@example.com",
+}
+
 HEALTH_EXAMPLE = {"status": "ok"}
 
 OAUTH_LOGIN_REDIRECT_EXAMPLE = (
@@ -211,6 +217,7 @@ def custom_openapi() -> dict:
         OAUTH_CALLBACK_REDIRECT_EXAMPLE,
     )
     set_json_example("/api/v1/auth/logout", "post", "200", LOGOUT_EXAMPLE)
+    set_json_example("/api/v1/user/me", "get", "200", USER_ME_EXAMPLE)
     set_json_example("/api/v1/songs", "get", "200", SONG_LIST_EXAMPLE)
     set_json_example("/api/v1/songs/{songId}", "get", "200", SONG_DETAIL_EXAMPLE)
     set_json_example(

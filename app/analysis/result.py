@@ -2,6 +2,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
+MASTER_SCORE_THRESHOLD = 90.0
+
+
+def is_master_score(total_score: float | None) -> bool:
+    return total_score is not None and total_score >= MASTER_SCORE_THRESHOLD
+
+
 @dataclass
 class AnalysisResult:
     pitch_score: float

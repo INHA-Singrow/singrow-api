@@ -1,5 +1,6 @@
 import io
 
+from app.analysis.result import AnalysisResult, MASTER_SCORE_THRESHOLD
 from app.db.models.challenge import Challenge, ChallengeMode, ChallengeStatus
 from app.db.models.user import User
 
@@ -20,6 +21,27 @@ def _post_challenge(client, song_id, headers, *, mode=None, filename="test.mp3")
         headers=headers,
         files=files,
         data=data,
+    )
+
+
+def _analysis_result(total_score: float) -> AnalysisResult:
+    return AnalysisResult(
+        pitch_score=total_score,
+        rhythm_score=total_score,
+        breath_score=total_score,
+        total_score=total_score,
+        summary="threshold test",
+        pitch_text="pitch",
+        rhythm_text="rhythm",
+        breath_text="breath",
+        chart_data=[
+            {
+                "t": 0.0,
+                "pitch_diff": 0.0,
+                "rhythm_diff": 0.0,
+                "breath_energy": 1.0,
+            }
+        ],
     )
 
 
@@ -82,6 +104,42 @@ def test_create_challenge_completes_via_background(
     assert stored.audio_storage_key is None  # 분석 후 즉시 파기
     assert stored.pitch_score is not None
     assert stored.total_score is not None
+
+
+def test_create_challenge_marks_mastered_at_90_or_higher(
+    client, seeded_songs, auth_headers, db_session, monkeypatch
+):
+    monkeypatch.setattr(
+        "app.services.challenge_service.analysis_engine.run",
+        lambda **_: _analysis_result(MASTER_SCORE_THRESHOLD),
+    )
+
+    res = _post_challenge(client, seeded_songs[0].id, headers=auth_headers)
+    challenge_id = res.json()["challenge_id"]
+
+    db_session.expire_all()
+    stored = db_session.get(Challenge, challenge_id)
+    assert stored is not None
+    assert stored.total_score == MASTER_SCORE_THRESHOLD
+    assert stored.is_mastered is True
+
+
+def test_create_challenge_does_not_mark_mastered_below_90(
+    client, seeded_songs, auth_headers, db_session, monkeypatch
+):
+    monkeypatch.setattr(
+        "app.services.challenge_service.analysis_engine.run",
+        lambda **_: _analysis_result(MASTER_SCORE_THRESHOLD - 0.1),
+    )
+
+    res = _post_challenge(client, seeded_songs[0].id, headers=auth_headers)
+    challenge_id = res.json()["challenge_id"]
+
+    db_session.expire_all()
+    stored = db_session.get(Challenge, challenge_id)
+    assert stored is not None
+    assert stored.total_score == MASTER_SCORE_THRESHOLD - 0.1
+    assert stored.is_mastered is False
 
 
 def test_create_challenge_increments_attempt_no(client, seeded_songs, auth_headers):

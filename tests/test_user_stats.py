@@ -42,6 +42,21 @@ def test_user_stats_requires_auth(client):
     assert res.status_code == 401
 
 
+def test_user_me_requires_auth(client):
+    res = client.get("/api/v1/user/me")
+    assert res.status_code == 401
+
+
+def test_user_me_returns_current_user(client, auth_user, auth_headers):
+    res = client.get("/api/v1/user/me", headers=auth_headers)
+    assert res.status_code == 200
+    assert res.json() == {
+        "id": auth_user.id,
+        "name": "Tester",
+        "email": "tester@example.com",
+    }
+
+
 # ----- 빈 상태 -----
 
 
@@ -345,6 +360,8 @@ def test_user_stats_practice_time_is_zero_for_now(
 
 def test_openapi_lists_user_stats_route(client):
     paths = client.get("/openapi.json").json()["paths"]
+    assert "/api/v1/user/me" in paths
     assert "/api/v1/user/stats" in paths
+    assert "get" in paths["/api/v1/user/me"]
     methods = paths["/api/v1/user/stats"]
     assert "get" in methods

@@ -16,6 +16,22 @@ class UserPublic(BaseModel):
     created_at: datetime
 
 
+class CurrentUserResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "id": 1,
+                "name": "손하은",
+                "email": "son@example.com",
+            }
+        }
+    )
+
+    id: int
+    name: str
+    email: EmailStr
+
+
 class UserStatsResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
