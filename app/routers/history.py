@@ -1,5 +1,8 @@
-from fastapi import APIRouter, Path, Query
+﻿import logging
 
+from fastapi import APIRouter, Path, Query, Request
+
+from app.config import get_settings
 from app.core.exceptions import not_found
 from app.deps import CurrentUser, DbSession
 from app.schemas.history import (
@@ -13,9 +16,37 @@ from app.schemas.history import (
     SongHistoryItem,
     SongHistoryListResponse,
 )
-from app.services import history_service, song_service
+from app.services import history_service, song_service, storage_service
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/history", tags=["history"])
+
+
+def _audio_url(
+    request: Request,
+    challenge_id: int,
+    audio_storage_key: str | None = None,
+) -> str | None:
+    if not audio_storage_key:
+        return None
+
+    try:
+        presigned = storage_service.generate_presigned_audio_url(audio_storage_key)
+        if presigned:
+            return presigned
+    except Exception:
+        logger.exception(
+            "Failed to generate presigned audio URL for challenge=%s",
+            challenge_id,
+        )
+        return None
+
+    settings = get_settings()
+    base_url = getattr(settings, "public_base_url", None)
+    if base_url:
+        return f"{base_url.rstrip('/')}/api/v1/challenges/{challenge_id}/audio"
+
+    return str(request.url_for("get_challenge_audio", challengeId=str(challenge_id)))
 
 
 @router.get(
@@ -55,6 +86,7 @@ def list_song_history(
 def list_feedback_history(
     db: DbSession,
     current_user: CurrentUser,
+    request: Request,
     song_id: int = Path(..., alias="songId"),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -71,6 +103,11 @@ def list_feedback_history(
             attempt_no=row["attempt_no"],
             scores=FeedbackHistoryScores(**row["scores"]),
             is_best_challenge=row["is_best_challenge"],
+            voice_file_url=_audio_url(
+                request,
+                row["challenge_id"],
+                row.get("audio_storage_key"),
+            ),
         )
         for row in rows
     ]

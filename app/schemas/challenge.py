@@ -1,4 +1,4 @@
-from typing import Literal
+﻿from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -76,8 +76,10 @@ class SectionFeedback(BaseModel):
     )
 
     category: SectionFeedbackCategoryLiteral
-    start_time_sec: float
-    end_time_sec: float
+    start_time_sec: float | None = None
+    end_time_sec: float | None = None
+    event_type: str | None = None
+    time_label: str | None = None
     message: str
 
 
@@ -312,3 +314,6 @@ class FeedbackResponse(BaseModel):
     feedback: FeedbackResultTexts
     pitch_graph: PitchGraph
     previous_comparison: PreviousComparison | None = None
+    voice_file_url: str | None = None
+
+

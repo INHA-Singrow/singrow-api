@@ -1,4 +1,4 @@
-from typing import Literal
+﻿from typing import Literal
 
 from sqlalchemy import case, desc, func, select
 from sqlalchemy.orm import Session
@@ -135,6 +135,7 @@ def list_feedback_history(
                 "total": ch.total_score or 0.0,
             },
             "is_best_challenge": (ch.total_score or 0.0) == best_total_score,
+            "audio_storage_key": ch.audio_storage_key,
         }
         for (ch, fb) in rows
     ]
@@ -168,3 +169,5 @@ def get_score_series(
         }
         for ch in rows
     ]
+
+

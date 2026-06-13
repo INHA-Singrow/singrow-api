@@ -1,4 +1,4 @@
-from functools import lru_cache
+﻿from functools import lru_cache
 from typing import Literal
 
 from pydantic import Field
@@ -27,10 +27,12 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:8000/api/v1/oauth2/callback/google"
     frontend_redirect_url: str = "http://localhost:8080/auth/callback"
+    public_base_url: str = ""
 
     aws_region: str = "ap-northeast-2"
     s3_upload_bucket: str = "voicerecom-uploads-dev"
     s3_guides_bucket: str = "voicerecom-guides"
+    voice_file_url_expires_sec: int = 7200
 
     cors_origins: str = "http://localhost:8080,http://localhost:3000"
 
@@ -41,7 +43,7 @@ class Settings(BaseSettings):
     # gemini: vendor.call_gemini로 실제 Gemini API 호출 (실패 시 stub fallback)
     feedback_engine_mode: Literal["stub", "gemini"] = "stub"
     gemini_api_key: str = ""
-    gemini_model: str = ""  # 빈 문자열이면 vendor의 DEFAULT_MODEL 사용
+    gemini_model: str = "gemini-2.5-flash-lite"
 
     storage_mode: Literal["local", "s3"] = "local"
     local_storage_dir: str = "./storage/local"
@@ -59,3 +61,5 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
