@@ -149,6 +149,10 @@ HIGH_NOTE_MIN_SCORE = 0.60
 BREATH_MIN_SCORE = 0.55
 WEAK_VOICE_MIN_SCORE = 0.60
 VIBRATO_MIN_SCORE = 0.60
+ENDING_GUARD_MIN_SEC = 8.0
+ENDING_GUARD_FRACTION = 0.03
+ENDING_GUARD_MAX_EVENT_SEC = 1.8
+ENDING_GUARD_MAX_PITCH_ERROR = 1.5
 FEEDBACK_COLORS = {
     "breath_support": "orange",
     "high_note_control": "magenta",
@@ -1611,6 +1615,32 @@ def _severity_from_score(score):
     return ""
 
 
+def _ending_guard_start_sec(starts, durations):
+    starts = np.asarray(starts, dtype=float)
+    durations = np.asarray(durations, dtype=float)
+    if len(starts) == 0:
+        return np.inf
+    ends = starts + np.nan_to_num(durations, nan=0.0)
+    total_end = float(np.nanmax(ends)) if len(ends) else 0.0
+    guard_sec = max(ENDING_GUARD_MIN_SEC, total_end * ENDING_GUARD_FRACTION)
+    return max(0.0, total_end - guard_sec)
+
+
+def _is_protected_ending_voice_event(label, start, duration, pitch_error, range_drop_score, ending_start):
+    if label not in ("breath_support", "weak_voice"):
+        return False
+    if not np.isfinite(start) or start < ending_start:
+        return False
+    duration = 0.0 if not np.isfinite(duration) else float(duration)
+    pitch_error = 0.0 if not np.isfinite(pitch_error) else float(pitch_error)
+    range_drop_score = 0.0 if not np.isfinite(range_drop_score) else float(range_drop_score)
+    return (
+        duration <= ENDING_GUARD_MAX_EVENT_SEC
+        and pitch_error <= ENDING_GUARD_MAX_PITCH_ERROR
+        and range_drop_score < FEEDBACK_MIN_SCORE
+    )
+
+
 def _classify_vocal_feedback(user_notes, ref_notes, diag):
     u_idx = np.asarray(diag.get("u_idx", []), dtype=int)
     r_idx = np.asarray(diag.get("r_idx", []), dtype=int)
@@ -1651,6 +1681,7 @@ def _classify_vocal_feedback(user_notes, ref_notes, diag):
 
     u_start, u_dur, _ = _notes_arrays(user_notes)
     _, r_dur, r_pitch = _notes_arrays(ref_notes)
+    ending_guard_start = _ending_guard_start_sec(u_start, u_dur)
     u_rms_db = _note_attr(user_notes, "rms_db", -160.0)[u_idx]
     r_rms_db = _note_attr(ref_notes, "rms_db", -160.0)[r_idx]
     u_conf = _note_attr(user_notes, "confidence", 0.0)[u_idx]
@@ -1860,6 +1891,17 @@ def _classify_vocal_feedback(user_notes, ref_notes, diag):
             "range_drop": FEEDBACK_MIN_SCORE,
         }.get(label, FEEDBACK_MIN_SCORE)
         if score >= min_score:
+            event_start = float(u_start[u_idx[i]])
+            event_duration = float(u_dur[u_idx[i]])
+            if _is_protected_ending_voice_event(
+                label,
+                event_start,
+                event_duration,
+                pitch_errors[i],
+                range_drop_score,
+                ending_guard_start,
+            ):
+                continue
             feedback_type[i] = label
             feedback_severity[i] = _severity_from_score(score)
             feedback_reason[i] = reason
@@ -2382,6 +2424,20 @@ def _json_number(value, digits=3):
     return round(value, digits)
 
 
+def _safe_float_array(values, length=0, default=0.0):
+    arr = np.asarray(values if values is not None else [], dtype=object).reshape(-1)
+    out = np.full(max(len(arr), length), default, dtype=float)
+    for i, value in enumerate(arr):
+        try:
+            if isinstance(value, str) and value.strip() == "":
+                out[i] = default
+            else:
+                out[i] = float(value)
+        except (TypeError, ValueError):
+            out[i] = default
+    return out[:length] if length else out
+
+
 def _json_int(value):
     try:
         return int(value)
@@ -2416,20 +2472,31 @@ def _top_feedback_events(user_notes, ref_notes, diag, limit=12):
     r_idx = np.asarray(diag.get("r_idx", []), dtype=int)
     u_start, u_dur, u_pitch = _notes_arrays(user_notes)
     r_start, r_dur, r_pitch = _notes_arrays(ref_notes)
-    pitch_errors = np.asarray(diag.get("pitch_errors", np.zeros(len(u_idx))), dtype=float)
-    timing = np.asarray(diag.get("effective_timing_offsets", np.zeros(len(u_idx))), dtype=float)
-    severity = np.asarray(diag.get("feedback_severity", np.zeros(len(u_idx))), dtype=float)
-    score = np.asarray(diag.get("feedback_score", np.zeros(len(u_idx))), dtype=float)
+    ending_guard_start = _ending_guard_start_sec(u_start, u_dur)
+    count = min(len(feedback_types), len(u_idx), len(r_idx))
+    pitch_errors = _safe_float_array(diag.get("pitch_errors"), length=count)
+    timing = _safe_float_array(diag.get("effective_timing_offsets"), length=count)
+    severity = _safe_float_array(diag.get("feedback_severity"), length=count)
+    score = _safe_float_array(diag.get("feedback_score"), length=count)
     reason = np.asarray(diag.get("feedback_reason", [""] * len(u_idx)), dtype=object)
 
     rows = []
-    for i, label in enumerate(feedback_types):
+    for i, label in enumerate(feedback_types[:count]):
         if not label:
             continue
         ui = int(u_idx[i])
         ri = int(r_idx[i])
         start = float(u_start[ui])
         end = start + float(u_dur[ui])
+        if _is_protected_ending_voice_event(
+            str(label),
+            start,
+            float(u_dur[ui]),
+            pitch_errors[i],
+            0.0,
+            ending_guard_start,
+        ):
+            continue
         rows.append(
             {
                 "type": str(label),
@@ -2635,23 +2702,26 @@ def _build_server_payload(
     }
 
 
-def final_match_engine(audio_path, ref_npz_path, mode="normal"):
+def final_match_engine(audio_path, ref_npz_path, mode="normal", user_npz_path=None):
     start_time = time.time()
     try:
-        duration = librosa.get_duration(path=audio_path)
-        if duration > MAX_DURATION_SEC:
-            return {
-                "version": "v27-server-json",
-                "status": "error",
-                "error": {
-                    "code": "audio_too_long",
-                    "message": f"File too long: {duration:.1f}s",
-                    "durationSec": _json_number(duration, 2),
-                    "maxDurationSec": MAX_DURATION_SEC,
-                },
-            }
+        if user_npz_path:
+            duration = 0.0
+        else:
+            duration = librosa.get_duration(path=audio_path)
+            if duration > MAX_DURATION_SEC:
+                return {
+                    "version": "v27-server-json",
+                    "status": "error",
+                    "error": {
+                        "code": "audio_too_long",
+                        "message": f"File too long: {duration:.1f}s",
+                        "durationSec": _json_number(duration, 2),
+                        "maxDurationSec": MAX_DURATION_SEC,
+                    },
+                }
 
-        user_features = extract_vocal_features(audio_path)
+        user_features = _load_ref_features(user_npz_path) if user_npz_path else extract_vocal_features(audio_path)
         if mode == "karaoke":
             user_features = _apply_karaoke_feature_cleanup(user_features)
         ref_features = _load_ref_features(ref_npz_path)
@@ -2692,7 +2762,7 @@ def final_match_engine(audio_path, ref_npz_path, mode="normal"):
         )
 
         return _build_server_payload(
-            audio_path,
+            user_npz_path or audio_path,
             ref_npz_path,
             user_notes,
             ref_notes,
@@ -2718,16 +2788,20 @@ def final_match_engine(audio_path, ref_npz_path, mode="normal"):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--audio", required=True)
+    parser.add_argument("--audio")
+    parser.add_argument("--user-npz")
     parser.add_argument("--ref", required=True)
     parser.add_argument("--mode", choices=["normal", "karaoke"], default="normal")
     parser.add_argument("--output-json")
     args = parser.parse_args()
+    if not args.audio and not args.user_npz:
+        parser.error("one of --audio or --user-npz is required")
 
     result = final_match_engine(
         args.audio,
         args.ref,
         mode=args.mode,
+        user_npz_path=args.user_npz,
     )
     text = json.dumps(result, ensure_ascii=False, indent=2)
     if args.output_json:
