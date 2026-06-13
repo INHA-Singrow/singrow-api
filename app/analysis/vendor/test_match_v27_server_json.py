@@ -165,6 +165,11 @@ FEEDBACK_COLORS = {
 DEMO_CLOSE_PITCH_ERROR = 2.0
 DEMO_NEAR_PITCH_ERROR = 3.0
 DEMO_MAE_PENALTY_PER_SEMITONE = 6.0
+DEMO_CONTEXT_BONUS_MAX = 10.0
+DEMO_CONTEXT_BONUS_MIN_PITCH = 60.0
+DEMO_CONTEXT_BONUS_MAX_PITCH = 88.0
+DEMO_CONTEXT_BONUS_MAX_ERROR = 3.5
+DEMO_CONTEXT_BONUS_MIN_MATCH_RATIO = 0.55
 
 
 logging.basicConfig(
@@ -1528,6 +1533,27 @@ def _score_alignment(user_notes, ref_notes, ops, mode="normal"):
     pitch_score = max(0.0, pitch_score_raw - structure_penalty * 0.25 - range_drop_penalty * RANGE_DROP_PITCH_PENALTY_WEIGHT)
     rhythm_score = max(0.0, rhythm_score_raw - structure_penalty * 0.45)
     raw_pitch_score = pitch_score
+    context_corr_mean = float(np.mean(context_corrs)) if len(context_corrs) else 0.0
+    pitch_error_mae = _weighted_mean(pitch_errors, pitch_weights)
+    demo_context_bonus = 0.0
+    if (
+        demo_mode
+        and DEMO_CONTEXT_BONUS_MIN_PITCH <= pitch_score < DEMO_CONTEXT_BONUS_MAX_PITCH
+        and match_ratio >= DEMO_CONTEXT_BONUS_MIN_MATCH_RATIO
+        and pitch_error_mae <= DEMO_CONTEXT_BONUS_MAX_ERROR
+    ):
+        contour_factor = np.clip((contour_score - 55.0) / 35.0, 0.0, 1.0)
+        context_factor = np.clip((context_corr_mean - 0.15) / 0.55, 0.0, 1.0)
+        error_factor = np.clip((DEMO_CONTEXT_BONUS_MAX_ERROR - pitch_error_mae) / 1.5, 0.0, 1.0)
+        match_factor = np.clip((match_ratio - DEMO_CONTEXT_BONUS_MIN_MATCH_RATIO) / 0.35, 0.0, 1.0)
+        demo_context_bonus = float(
+            DEMO_CONTEXT_BONUS_MAX
+            * contour_factor
+            * context_factor
+            * error_factor
+            * match_factor
+        )
+        pitch_score = min(100.0, pitch_score + demo_context_bonus)
     total_score = pitch_score * 0.65 + rhythm_score * 0.35
 
     diagnostics = {
@@ -1549,7 +1575,7 @@ def _score_alignment(user_notes, ref_notes, ops, mode="normal"):
         "octave": octave,
         "pitch_errors": pitch_errors,
         "context_corrs": context_corrs,
-        "context_corr_mean": float(np.mean(context_corrs)) if len(context_corrs) else 0.0,
+        "context_corr_mean": context_corr_mean,
         "contour_score": contour_score,
         "pitch_bdg_score": pitch_bdg,
         "raw_timing_offsets": raw_offsets,
@@ -1610,6 +1636,8 @@ def _score_alignment(user_notes, ref_notes, ops, mode="normal"):
         "pitch_near_threshold": near_threshold,
         "pitch_mae_penalty_per_semitone": mae_penalty,
         "pitch_detail_score": pitch_detail_score,
+        "pitch_error_mae": pitch_error_mae,
+        "demo_context_bonus": demo_context_bonus,
         "hard_missed_weight": hard_missed_weight,
         "soft_missed_weight": soft_missed_weight,
         "ornament_missed_weight": ornament_missed_weight,
