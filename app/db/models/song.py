@@ -4,7 +4,11 @@ from sqlalchemy import Float, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
-from app.utils.youtube import extract_youtube_start_sec, extract_youtube_video_id
+from app.utils.youtube import (
+    extract_youtube_end_sec,
+    extract_youtube_start_sec,
+    extract_youtube_video_id,
+)
 
 if TYPE_CHECKING:
     from app.db.models.challenge import Challenge
@@ -37,6 +41,10 @@ class Song(Base, TimestampMixin):
     @property
     def youtube_start_sec(self) -> int | None:
         return extract_youtube_start_sec(self.youtube_url)
+
+    @property
+    def youtube_end_sec(self) -> int | None:
+        return extract_youtube_end_sec(self.youtube_url)
 
 
 class SongSection(Base):
