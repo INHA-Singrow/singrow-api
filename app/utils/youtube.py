@@ -21,3 +21,21 @@ def extract_youtube_video_id(url: str | None) -> str | None:
             return path_parts[1] or None
 
     return None
+
+
+def extract_youtube_start_sec(url: str | None) -> int | None:
+    if not url:
+        return None
+
+    query = parse_qs(urlparse(url.strip()).query)
+    value = (query.get("t") or query.get("start") or [None])[0]
+    if value is None:
+        return None
+
+    text = str(value).strip().lower()
+    try:
+        if text.endswith("s"):
+            text = text[:-1]
+        return max(0, int(float(text)))
+    except (TypeError, ValueError):
+        return None

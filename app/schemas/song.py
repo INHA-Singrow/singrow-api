@@ -5,6 +5,7 @@ SONG_EXAMPLE = {
     "title": "노래 제목",
     "artist": "가수명",
     "youtube_video_id": "dQw4w9WgXcQ",
+    "youtube_start_sec": 0,
     "cover_image_url": "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
 }
 
@@ -64,6 +65,11 @@ class SongPublic(BaseModel):
         None,
         description="YouTube iframe/player URL 구성에 사용할 영상 ID. 추출 실패 시 null.",
         examples=["dQw4w9WgXcQ"],
+    )
+    youtube_start_sec: int | None = Field(
+        None,
+        description="YouTube 재생 시작 초. URL에 t/start 파라미터가 없으면 null.",
+        examples=[164],
     )
     cover_image_url: str | None = Field(
         None,
