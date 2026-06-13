@@ -38,6 +38,7 @@ def run(
     attempt_no: int,
     mode: str,
     audio_storage_key: str | None = None,
+    demo_mode: bool = False,
 ) -> AnalysisResult:
     """challenge_service 가 호출하는 단일 진입점.
 
@@ -62,7 +63,7 @@ def run(
         return local_engine.run_analysis(
             audio_path=audio_path,
             guide_npz_path=guide_path,
-            mode="normal",
+            mode="demo" if demo_mode else "normal",
         )
 
     raise RuntimeError(f"analysis_engine_mode={engine_mode} not implemented")

@@ -22,6 +22,14 @@ def get_song_or_none(db: Session, song_id: int) -> Song | None:
     return db.get(Song, song_id)
 
 
+def _is_demo_song(song: Song | None) -> bool:
+    if song is None:
+        return False
+    title = (song.title or "").casefold()
+    genre = (song.genre or "").casefold()
+    return "demo" in title or "demo" in genre
+
+
 def get_owned_challenge(db: Session, challenge_id: int, user_id: int) -> Challenge | None:
     challenge = db.get(Challenge, challenge_id)
     if challenge is None or challenge.user_id != user_id:
@@ -742,12 +750,16 @@ def run_analysis_pipeline(challenge_id: int) -> None:
         challenge.step_message = "음원 분석 중"
         db.commit()
 
+        song = db.get(Song, challenge.song_id)
+        demo_mode = _is_demo_song(song)
+
         try:
             result = analysis_engine.run(
                 song_id=challenge.song_id,
                 attempt_no=challenge.attempt_no,
                 mode=challenge.mode.value,
                 audio_storage_key=challenge.audio_storage_key,
+                demo_mode=demo_mode,
             )
         except AnalysisError as exc:
             logger.warning(
@@ -795,7 +807,6 @@ def run_analysis_pipeline(challenge_id: int) -> None:
 
         settings = get_settings()
         if settings.feedback_engine_mode == "gemini":
-            song = db.get(Song, challenge.song_id)
             song_title = song.title if song is not None else ""
             try:
                 gemini_summary = gemini_feedback_service.build_feedback_summary_from_stub(result)

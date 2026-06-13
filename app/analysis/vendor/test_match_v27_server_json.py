@@ -162,6 +162,10 @@ FEEDBACK_COLORS = {
     "range_drop": "brown",
 }
 
+DEMO_CLOSE_PITCH_ERROR = 2.0
+DEMO_NEAR_PITCH_ERROR = 3.0
+DEMO_MAE_PENALTY_PER_SEMITONE = 6.0
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -1325,14 +1329,27 @@ def _score_alignment(user_notes, ref_notes, ops, mode="normal"):
 
     displayed_user_pitch = _project_to_reference_register(u_pitch[u_idx] + key_shift, r_pitch[r_idx])
     contour_score = _contour_score(displayed_user_pitch, r_pitch[r_idx], pitch_weights)
-    close = _weighted_ratio(pitch_errors <= 1.0, pitch_weights)
-    near = _weighted_ratio(pitch_errors <= 2.0, pitch_weights)
-    mae_score = max(0.0, 100.0 - _weighted_mean(pitch_errors, pitch_weights) * 9.0)
-    pitch_bdg = _weighted_mean(_bdg_score(pitch_errors, k1=0.35, k2=3.0, alpha=1.20), pitch_weights)
+    demo_mode = mode == "demo"
+    close_threshold = DEMO_CLOSE_PITCH_ERROR if demo_mode else 1.0
+    near_threshold = DEMO_NEAR_PITCH_ERROR if demo_mode else 2.0
+    mae_penalty = DEMO_MAE_PENALTY_PER_SEMITONE if demo_mode else 9.0
+    close = _weighted_ratio(pitch_errors <= close_threshold, pitch_weights)
+    near = _weighted_ratio(pitch_errors <= near_threshold, pitch_weights)
+    mae_score = max(0.0, 100.0 - _weighted_mean(pitch_errors, pitch_weights) * mae_penalty)
+    pitch_bdg = _weighted_mean(
+        _bdg_score(
+            pitch_errors,
+            k1=0.35 + (1.0 if demo_mode else 0.0),
+            k2=3.0 + (1.0 if demo_mode else 0.0),
+            alpha=1.20,
+        ),
+        pitch_weights,
+    )
+    pitch_detail_score = pitch_bdg if demo_mode else mae_score
     pitch_score_raw = (
         close * (0.55 - CONTOUR_WEIGHT * 0.50)
         + near * (0.30 - CONTOUR_WEIGHT * 0.35)
-        + mae_score * (0.15 - CONTOUR_WEIGHT * 0.15)
+        + pitch_detail_score * (0.15 - CONTOUR_WEIGHT * 0.15)
         + contour_score * CONTOUR_WEIGHT
     )
 
@@ -1510,6 +1527,7 @@ def _score_alignment(user_notes, ref_notes, ops, mode="normal"):
     range_drop_penalty = float(range_diag.get("range_drop_penalty", 0.0))
     pitch_score = max(0.0, pitch_score_raw - structure_penalty * 0.25 - range_drop_penalty * RANGE_DROP_PITCH_PENALTY_WEIGHT)
     rhythm_score = max(0.0, rhythm_score_raw - structure_penalty * 0.45)
+    raw_pitch_score = pitch_score
     total_score = pitch_score * 0.65 + rhythm_score * 0.35
 
     diagnostics = {
@@ -1587,6 +1605,11 @@ def _score_alignment(user_notes, ref_notes, ops, mode="normal"):
         "local_range_delta": range_diag.get("local_range_delta", np.asarray([], dtype=float)),
         "range_drop_flags": range_diag.get("range_drop_flags", np.asarray([], dtype=np.uint8)),
         "range_drop_score": range_diag.get("range_drop_score", np.asarray([], dtype=float)),
+        "raw_pitch_score": raw_pitch_score,
+        "pitch_close_threshold": close_threshold,
+        "pitch_near_threshold": near_threshold,
+        "pitch_mae_penalty_per_semitone": mae_penalty,
+        "pitch_detail_score": pitch_detail_score,
         "hard_missed_weight": hard_missed_weight,
         "soft_missed_weight": soft_missed_weight,
         "ornament_missed_weight": ornament_missed_weight,
@@ -2791,7 +2814,7 @@ def main():
     parser.add_argument("--audio")
     parser.add_argument("--user-npz")
     parser.add_argument("--ref", required=True)
-    parser.add_argument("--mode", choices=["normal", "karaoke"], default="normal")
+    parser.add_argument("--mode", choices=["normal", "karaoke", "demo"], default="normal")
     parser.add_argument("--output-json")
     args = parser.parse_args()
     if not args.audio and not args.user_npz:

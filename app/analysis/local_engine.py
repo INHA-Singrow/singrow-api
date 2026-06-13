@@ -154,7 +154,7 @@ def run_analysis(
     실패 경로 (audio_too_long / not_enough_notes / analysis_error) 는 AnalysisError 예외로
     승격. challenge_service 가 잡아서 Challenge.status=FAILED + fail_reason 으로 기록한다.
     """
-    if mode not in ("normal", "karaoke"):
+    if mode not in ("normal", "karaoke", "demo"):
         mode = "normal"
 
     engine = _get_engine()
