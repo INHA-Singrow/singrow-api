@@ -83,11 +83,19 @@ class SectionFeedback(BaseModel):
     message: str
 
 
+class SingrowPoint(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"message": "전체적으로 안정적입니다."}}
+    )
+
+    message: str
+
+
 class FeedbackResultTexts(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "singrow_point": "전체적으로 안정적입니다.",
+                "singrow_point": {"message": "전체적으로 안정적입니다."},
                 "section_feedbacks": [
                     {
                         "category": "pitch",
@@ -112,7 +120,7 @@ class FeedbackResultTexts(BaseModel):
         }
     )
 
-    singrow_point: str
+    singrow_point: SingrowPoint
     section_feedbacks: list[SectionFeedback]
 
 
@@ -234,7 +242,7 @@ FEEDBACK_RESPONSE_EXAMPLE = {
         "breath": 70,
     },
     "feedback": {
-        "singrow_point": "전체적으로 안정적입니다.",
+        "singrow_point": {"message": "전체적으로 안정적입니다."},
         "section_feedbacks": [
             {
                 "category": "pitch",

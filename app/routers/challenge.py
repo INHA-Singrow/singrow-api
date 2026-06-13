@@ -18,6 +18,7 @@ from app.schemas.challenge import (
     PitchGraphPoint,
     PreviousComparison,
     SectionFeedback,
+    SingrowPoint,
 )
 from app.services import challenge_service, storage_service
 from app.utils.file_validator import validate_audio_upload
@@ -362,7 +363,7 @@ def get_feedback(
             breath=challenge.breath_score or 0.0,
         ),
         feedback=FeedbackResultTexts(
-            singrow_point=challenge.feedback.summary,
+            singrow_point=SingrowPoint(message=challenge.feedback.summary or ""),
             section_feedbacks=_section_feedbacks(
                 challenge.feedback,
                 chart_raw,
