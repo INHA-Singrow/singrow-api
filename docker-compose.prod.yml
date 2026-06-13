@@ -27,6 +27,7 @@ services:
       - DATABASE_URL=${DATABASE_URL}
     volumes:
       - ./data:/app/data
+      - ./guides:/app/guides
       - ./storage:/app/storage
     command: >
       uvicorn app.main:app
