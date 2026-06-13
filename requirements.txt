@@ -1,3 +1,4 @@
+# --- 서버 구동 및 DB 인프라 패키지 ---
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
 pydantic[email]==2.9.2
@@ -12,3 +13,16 @@ python-multipart==0.0.17
 boto3==1.35.71
 python-magic==0.4.27
 itsdangerous==2.2.0
+python-dotenv==1.2.1
+
+# --- 오디오 분석 및 AI 엔진 패키지 ---
+librosa==0.10.2.post1
+pesto-pitch==2.0.1
+soundfile==0.12.1
+scipy==1.13.1
+numpy==1.26.4
+
+# --- PyTorch CPU 전용 개별 지정 (반드시 맨 밑에 배치) ---
+torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
