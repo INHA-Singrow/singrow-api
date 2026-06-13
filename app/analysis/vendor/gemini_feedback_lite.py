@@ -418,6 +418,7 @@ def build_coaching_guidance(summary):
         "principles": [
             "Pitch feedback must respect the numeric pitch score. If pitch is below 60, never describe it as stable.",
             "Breath score is copied from the overall score. Never mention it as a separate score; use detected breath or voice events only, otherwise keep it neutral.",
+            "When pitch and breath sections include overlap_role, treat them as one related issue: pitch is the result, breath or voice preparation is the likely cause. Do not repeat the same diagnosis in both sections.",
             "Give one concrete practice action, not vague advice like practice more.",
             "Mention time only when an event time is provided.",
         ],
@@ -445,6 +446,7 @@ def build_prompt(summary, song_title=None):
         "- If pitch score is below 60, do not say pitch is stable, accurate, or well-followed.\n"
         "- Breath score is only a UI display value copied from overall score. Never mention breath score as a separate score or independent evaluation.\n"
         "- If a breath or voice event exists, mention the event type in user-friendly words and give a specific practice action.\n"
+        "- If section_feedbacks include overlap_role or overlap_note, treat overlapping pitch and breath events as one related issue. Use pitch feedback for the audible result, and breath feedback for the likely preparation/support cause. Do not repeat the same sentence in both sections.\n"
         "- singrow_point must be exactly 3 Korean sentences in one JSON string. Do not put literal line breaks inside singrow_point. Use spaces between sentences.\n"
         "- singrow_point must not repeat the same details already written in pitch, rhythm, or breath section feedback. Use it to state the main priority and next practice focus.\n"
         "- Each section feedback should be 1 or 2 short Korean sentences.\n"

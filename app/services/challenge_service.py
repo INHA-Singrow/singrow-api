@@ -638,6 +638,64 @@ def _update_section_messages(section_feedbacks, texts):
         updated.append(section)
     return updated
 
+
+def _range_overlap(left, right):
+    left_start = _round_time(left.get("start_time_sec"))
+    left_end = _round_time(left.get("end_time_sec"))
+    right_start = _round_time(right.get("start_time_sec"))
+    right_end = _round_time(right.get("end_time_sec"))
+    if None in (left_start, left_end, right_start, right_end):
+        return 0, 0.0
+    if left_end <= left_start or right_end <= right_start:
+        return 0, 0.0
+
+    overlap = max(0, min(left_end, right_end) - max(left_start, right_start))
+    shorter = max(1, min(left_end - left_start, right_end - right_start))
+    return overlap, overlap / shorter
+
+
+def _with_overlap_guidance(compact):
+    by_category = {
+        item.get("category"): item
+        for item in compact
+        if isinstance(item, dict) and item.get("category")
+    }
+    pitch = by_category.get("pitch")
+    breath = by_category.get("breath")
+    if not pitch or not breath:
+        return compact
+    if not pitch.get("has_event") or not breath.get("has_event"):
+        return compact
+
+    overlap_sec, overlap_ratio = _range_overlap(pitch, breath)
+    pitch_start = pitch.get("start_time_sec")
+    breath_start = breath.get("start_time_sec")
+    starts_close = (
+        pitch_start is not None
+        and breath_start is not None
+        and abs(_safe_float(pitch_start) - _safe_float(breath_start)) <= 4
+    )
+    if overlap_ratio < 0.5 and not starts_close:
+        return compact
+
+    for item in compact:
+        if item.get("category") == "pitch":
+            item["overlap_role"] = "primary_result"
+            item["related_category"] = "breath"
+            item["overlap_note"] = (
+                "Pitch and breath events overlap. Explain pitch as the audible result."
+            )
+        elif item.get("category") == "breath":
+            item["overlap_role"] = "supporting_cause"
+            item["related_category"] = "pitch"
+            item["overlap_note"] = (
+                "This overlaps the pitch issue. Explain breath or voice preparation as a likely cause, "
+                "and do not repeat the same pitch-instability sentence."
+            )
+            item["overlap_seconds"] = overlap_sec
+    return compact
+
+
 def _compact_section_feedbacks(section_feedbacks):
     compact = []
     for item in section_feedbacks or []:
@@ -655,7 +713,7 @@ def _compact_section_feedbacks(section_feedbacks):
                 "message": item.get("message") or "",
             }
         )
-    return compact
+    return _with_overlap_guidance(compact)
 
 
 def _compact_feedback_summary(value):
