@@ -1,24 +1,28 @@
 ﻿from typing import Literal
 
-from sqlalchemy import case, desc, func, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
 from app.db.models.challenge import Challenge, ChallengeStatus
 from app.db.models.feedback import Feedback
 from app.db.models.song import Song
 from app.db.models.user import User
+from app.utils.timezone import to_kst
+
+MASTERED_SCORE_THRESHOLD = 90.0
+
+
+def _practice_date_column():
+    return func.coalesce(Challenge.completed_at, Challenge.created_at)
 
 
 def _history_subquery(user_id: int):
+    practice_date = _practice_date_column()
     return (
         select(
             Challenge.song_id.label("sid"),
             func.max(Challenge.total_score).label("best"),
-            func.max(Challenge.completed_at).label("last_at"),
-            func.count(Challenge.id).label("total"),
-            func.max(
-                case((Challenge.is_mastered.is_(True), 1), else_=0)
-            ).label("mflag"),
+            func.max(practice_date).label("last_at"),
         )
         .where(
             Challenge.user_id == user_id,
@@ -41,9 +45,9 @@ def list_user_song_history(
     subq = _history_subquery(user.id)
 
     if status == "attempting":
-        status_cond = subq.c.mflag == 0
+        status_cond = subq.c.best < MASTERED_SCORE_THRESHOLD
     elif status == "mastered":
-        status_cond = subq.c.mflag == 1
+        status_cond = subq.c.best >= MASTERED_SCORE_THRESHOLD
     else:
         status_cond = None
 
@@ -56,8 +60,6 @@ def list_user_song_history(
         Song,
         subq.c.best,
         subq.c.last_at,
-        subq.c.total,
-        subq.c.mflag,
     ).join(subq, Song.id == subq.c.sid)
     if status_cond is not None:
         stmt = stmt.where(status_cond)
@@ -77,19 +79,11 @@ def list_user_song_history(
             "title": song.title,
             "artist": song.artist,
             "cover_image_url": song.cover_image_url,
-            "recent_score": db.scalar(
-                select(Challenge.total_score)
-                .where(
-                    Challenge.user_id == user.id,
-                    Challenge.song_id == song.id,
-                    Challenge.status == ChallengeStatus.COMPLETED,
-                    Challenge.total_score.is_not(None),
-                )
-                .order_by(desc(Challenge.completed_at), desc(Challenge.id))
-                .limit(1)
-            ),
+            "practice_date": to_kst(last_at),
+            "recent_score": best,
+            "best_score": best,
         }
-        for (song, _best, _last_at, _total_attempts, _mflag) in rows
+        for (song, best, last_at) in rows
     ]
     return items, int(total)
 
@@ -128,6 +122,7 @@ def list_feedback_history(
         {
             "challenge_id": ch.id,
             "attempt_no": ch.attempt_no,
+            "practice_date": to_kst(ch.completed_at or ch.created_at),
             "scores": {
                 "pitch": ch.pitch_score or 0.0,
                 "rhythm": ch.rhythm_score or 0.0,
@@ -149,6 +144,7 @@ def get_score_series(
     *,
     limit: int,
 ) -> list[dict]:
+    practice_date = _practice_date_column()
     rows = list(
         db.scalars(
             select(Challenge)
@@ -158,16 +154,17 @@ def get_score_series(
                 Challenge.status == ChallengeStatus.COMPLETED,
                 Challenge.total_score.is_not(None),
             )
-            .order_by(Challenge.attempt_no)
+            .order_by(practice_date, Challenge.id)
             .limit(limit)
         )
     )
     return [
         {
-            "attempt_no": ch.attempt_no,
+            "attempt_no": idx,
+            "practice_date": to_kst(ch.completed_at or ch.created_at),
             "total": ch.total_score or 0.0,
         }
-        for ch in rows
+        for idx, ch in enumerate(rows, start=1)
     ]
 
 

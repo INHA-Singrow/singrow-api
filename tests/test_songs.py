@@ -1,4 +1,5 @@
 import io
+from datetime import datetime, timedelta, timezone
 
 from app.db.models.challenge import Challenge, ChallengeMode, ChallengeStatus
 from app.utils.youtube import extract_youtube_video_id
@@ -173,6 +174,31 @@ def test_recommend_missing_file_returns_422(client):
 # ----- GET /songs/last-practice (auth required) -----
 
 
+def _add_completed_practice(
+    db_session,
+    *,
+    user_id: int,
+    song_id: int,
+    attempt_no: int,
+    total_score: float,
+    completed_at: datetime,
+) -> Challenge:
+    challenge = Challenge(
+        user_id=user_id,
+        song_id=song_id,
+        attempt_no=attempt_no,
+        status=ChallengeStatus.COMPLETED,
+        mode=ChallengeMode.UPLOAD,
+        is_mastered=total_score >= 90.0,
+        progress_percent=100,
+        total_score=total_score,
+        completed_at=completed_at,
+    )
+    db_session.add(challenge)
+    db_session.flush()
+    return challenge
+
+
 def test_last_practice_requires_auth(client):
     res = client.get("/api/v1/songs/last-practice")
     assert res.status_code == 401
@@ -189,18 +215,15 @@ def test_last_practice_returns_song_when_user_has_challenge(
     client, db_session, seeded_songs, auth_user, auth_headers
 ):
     song = seeded_songs[0]
-    challenge = Challenge(
+    completed_at = datetime(2026, 6, 2, 17, 54, tzinfo=timezone.utc)
+    challenge = _add_completed_practice(
+        db_session,
         user_id=auth_user.id,
         song_id=song.id,
         attempt_no=1,
-        status=ChallengeStatus.COMPLETED,
-        mode=ChallengeMode.UPLOAD,
-        is_mastered=False,
-        progress_percent=100,
         total_score=88.0,
+        completed_at=completed_at,
     )
-    db_session.add(challenge)
-    db_session.flush()
     auth_user.last_challenge_id = challenge.id
     db_session.commit()
 
@@ -210,9 +233,62 @@ def test_last_practice_returns_song_when_user_has_challenge(
     assert body["items"][0]["id"] == song.id
     assert body["items"][0]["title"] == song.title
     assert body["items"][0]["recent_score"] == 88.0
+    practice_date = datetime.fromisoformat(body["items"][0]["practice_date"])
+    assert practice_date == completed_at.astimezone(
+        timezone(timedelta(hours=9))
+    )
     assert "cover_image_url" in body["items"][0]
     assert "youtube_video_id" not in body["items"][0]
     assert "youtube_url" not in body["items"][0]
+
+
+def test_last_practice_uses_latest_score_unlike_history_best_score(
+    client, db_session, seeded_songs, auth_user, auth_headers
+):
+    base = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+    include_song = seeded_songs[0]
+    exclude_song = seeded_songs[1]
+
+    _add_completed_practice(
+        db_session,
+        user_id=auth_user.id,
+        song_id=include_song.id,
+        attempt_no=1,
+        total_score=95.0,
+        completed_at=base,
+    )
+    _add_completed_practice(
+        db_session,
+        user_id=auth_user.id,
+        song_id=include_song.id,
+        attempt_no=2,
+        total_score=80.0,
+        completed_at=base + timedelta(days=1),
+    )
+    _add_completed_practice(
+        db_session,
+        user_id=auth_user.id,
+        song_id=exclude_song.id,
+        attempt_no=1,
+        total_score=80.0,
+        completed_at=base + timedelta(days=2),
+    )
+    _add_completed_practice(
+        db_session,
+        user_id=auth_user.id,
+        song_id=exclude_song.id,
+        attempt_no=2,
+        total_score=92.0,
+        completed_at=base + timedelta(days=3),
+    )
+    db_session.commit()
+
+    body = client.get("/api/v1/songs/last-practice", headers=auth_headers).json()
+    items_by_id = {item["id"]: item for item in body["items"]}
+
+    assert include_song.id in items_by_id
+    assert items_by_id[include_song.id]["recent_score"] == 80.0
+    assert exclude_song.id not in items_by_id
 
 
 # ----- OpenAPI -----
@@ -238,6 +314,8 @@ def test_openapi_lists_song_routes(client):
         "cover_image_url",
         "rank",
     }
+    continue_practice_props = schemas["ContinuePracticeItem"]["properties"]
+    assert "practice_date" in continue_practice_props
     recommend_body = schemas[
         "Body_recommend_api_v1_songs_recommend_post"
     ]["properties"]

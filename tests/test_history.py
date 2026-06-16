@@ -85,10 +85,12 @@ def test_history_songs_aggregates_by_song(
     client, seeded_songs, auth_user, auth_headers, db_session
 ):
     target = seeded_songs[0]
-    for i, score in enumerate([70.0, 80.0, 90.0], start=1):
+    base_completed_at = datetime(2026, 6, 1, 1, 2, 3, tzinfo=timezone.utc)
+    for i, score in enumerate([80.0, 95.0, 80.0], start=1):
         _make_completed_challenge(
             db_session, user_id=auth_user.id, song_id=target.id,
             attempt_no=i, total=score,
+            completed_at=base_completed_at + timedelta(days=i),
         )
     db_session.commit()
 
@@ -96,9 +98,13 @@ def test_history_songs_aggregates_by_song(
     assert len(body["items"]) == 1
     item = body["items"][0]
     assert item["id"] == target.id
-    assert item["recent_score"] == 90.0
+    assert item["recent_score"] == 95.0
+    assert item["best_score"] == 95.0
+    practice_date = datetime.fromisoformat(item["practice_date"])
+    assert practice_date == (
+        base_completed_at + timedelta(days=3)
+    ).astimezone(timezone(timedelta(hours=9)))
     assert "total_attempts" not in item
-    assert "best_score" not in item
 
 
 def test_history_songs_sort_best(
@@ -154,11 +160,15 @@ def test_history_songs_filter_mastered(
 ):
     _make_completed_challenge(
         db_session, user_id=auth_user.id, song_id=seeded_songs[0].id,
-        attempt_no=1, total=95.0, is_mastered=True,
+        attempt_no=1, total=90.0, is_mastered=False,
     )
     _make_completed_challenge(
         db_session, user_id=auth_user.id, song_id=seeded_songs[1].id,
-        attempt_no=1, total=80.0, is_mastered=False,
+        attempt_no=1, total=89.9, is_mastered=True,
+    )
+    _make_completed_challenge(
+        db_session, user_id=auth_user.id, song_id=seeded_songs[2].id,
+        attempt_no=1, total=80.53, is_mastered=True,
     )
     db_session.commit()
 
@@ -258,10 +268,12 @@ def test_feedback_history_returns_attempt_desc(
     client, seeded_songs, auth_user, auth_headers, db_session
 ):
     song = seeded_songs[0]
+    base_completed_at = datetime(2026, 6, 1, 12, 34, 56, tzinfo=timezone.utc)
     for i in range(1, 4):
         _make_completed_challenge(
             db_session, user_id=auth_user.id, song_id=song.id,
             attempt_no=i, total=70.0 + i * 5,
+            completed_at=base_completed_at + timedelta(days=i),
         )
     db_session.commit()
 
@@ -270,6 +282,15 @@ def test_feedback_history_returns_attempt_desc(
     ).json()
     attempt_nos = [item["attempt_no"] for item in body["items"]]
     assert attempt_nos == [3, 2, 1]
+    practice_date = body["items"][0]["practice_date"]
+    assert isinstance(practice_date, str)
+    parsed_practice_date = datetime.fromisoformat(
+        practice_date.replace("Z", "+00:00")
+    )
+    assert parsed_practice_date == (
+        base_completed_at + timedelta(days=3)
+    ).astimezone(timezone(timedelta(hours=9)))
+    assert parsed_practice_date.utcoffset() == timedelta(hours=9)
     assert body["items"][0]["scores"]["total"] == 85.0
     assert "overall" not in body["items"][0]["scores"]
     assert body["items"][0]["isBestChallenge"] is True
@@ -350,10 +371,13 @@ def test_score_series_attempt_ascending(
     client, seeded_songs, auth_user, auth_headers, db_session
 ):
     song = seeded_songs[0]
-    for i in range(1, 4):
+    base_completed_at = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+    for idx, db_attempt_no in enumerate([15, 1, 13], start=1):
         _make_completed_challenge(
             db_session, user_id=auth_user.id, song_id=song.id,
-            attempt_no=i, total=60.0 + i * 10,
+            attempt_no=db_attempt_no,
+            total=60.0 + idx * 10,
+            completed_at=base_completed_at + timedelta(days=idx),
         )
     db_session.commit()
 
@@ -362,8 +386,17 @@ def test_score_series_attempt_ascending(
     ).json()
     attempts = [point["attempt_no"] for point in body["items"]]
     totals = [point["total"] for point in body["items"]]
+    practice_dates = [
+        datetime.fromisoformat(point["practice_date"].replace("Z", "+00:00"))
+        for point in body["items"]
+    ]
     assert attempts == [1, 2, 3]
     assert totals == [70.0, 80.0, 90.0]
+    assert practice_dates == sorted(practice_dates)
+    assert practice_dates[0] == (
+        base_completed_at + timedelta(days=1)
+    ).astimezone(timezone(timedelta(hours=9)))
+    assert all(d.utcoffset() == timedelta(hours=9) for d in practice_dates)
 
 
 def test_score_series_limit(
@@ -388,7 +421,22 @@ def test_score_series_limit(
 
 
 def test_openapi_lists_history_routes(client):
-    paths = client.get("/openapi.json").json()["paths"]
+    spec = client.get("/openapi.json").json()
+    paths = spec["paths"]
     assert "/api/v1/history/songs" in paths
     assert "/api/v1/history/songs/{songId}/feedbacks" in paths
     assert "/api/v1/history/songs/{songId}/scores" in paths
+    history_song_params = paths["/api/v1/history/songs"]["get"]["parameters"]
+    status_param = next(p for p in history_song_params if p["name"] == "status")
+    assert "90.0" in status_param["description"]
+    song_history_props = spec["components"]["schemas"]["SongHistoryItem"][
+        "properties"
+    ]
+    assert "practice_date" in song_history_props
+    assert "best_score" in song_history_props
+    feedback_props = spec["components"]["schemas"]["FeedbackHistoryItem"][
+        "properties"
+    ]
+    assert "practice_date" in feedback_props
+    score_props = spec["components"]["schemas"]["ScorePoint"]["properties"]
+    assert "practice_date" in score_props

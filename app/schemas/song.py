@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 SONG_EXAMPLE = {
@@ -23,6 +25,7 @@ CONTINUE_PRACTICE_ITEM_EXAMPLE = {
     "title": "노래 제목",
     "artist": "가수명",
     "cover_image_url": "https://img.youtube.com/vi/example/hqdefault.jpg",
+    "practice_date": "2026-06-03T02:54:00+09:00",
     "recent_score": 82,
 }
 
@@ -160,6 +163,7 @@ class ContinuePracticeItem(BaseModel):
     title: str
     artist: str
     cover_image_url: str | None = None
+    practice_date: datetime | None = None
     recent_score: float | None = None
 
 

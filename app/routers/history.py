@@ -57,7 +57,13 @@ def _audio_url(
 def list_song_history(
     db: DbSession,
     current_user: CurrentUser,
-    status: HistoryStatusLiteral = Query("all"),
+    status: HistoryStatusLiteral = Query(
+        "all",
+        description=(
+            "필터: all=전체, attempting=도전중, "
+            "mastered=해당 곡 최고 점수 90.0점 이상"
+        ),
+    ),
     sort: HistorySortLiteral = Query("recent"),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
@@ -71,7 +77,9 @@ def list_song_history(
             title=row["title"],
             artist=row["artist"],
             cover_image_url=row["cover_image_url"],
+            practice_date=row["practice_date"],
             recent_score=row["recent_score"],
+            best_score=row["best_score"],
         )
         for row in rows
     ]
@@ -101,6 +109,7 @@ def list_feedback_history(
         FeedbackHistoryItem(
             challenge_id=row["challenge_id"],
             attempt_no=row["attempt_no"],
+            practice_date=row["practice_date"],
             scores=FeedbackHistoryScores(**row["scores"]),
             is_best_challenge=row["is_best_challenge"],
             voice_file_url=_audio_url(
