@@ -96,24 +96,38 @@ def list_feedback_history(
     page: int,
     size: int,
 ) -> tuple[list[dict], int]:
+    practice_date = _practice_date_column()
     base_where = [
         Challenge.user_id == user.id,
         Challenge.song_id == song_id,
         Challenge.status == ChallengeStatus.COMPLETED,
+        Challenge.total_score.is_not(None),
     ]
-    total = (
-        db.scalar(select(func.count(Challenge.id)).where(*base_where)) or 0
+    ranked_challenges = (
+        select(
+            Challenge.id.label("challenge_id"),
+            func.row_number()
+            .over(order_by=(practice_date, Challenge.id))
+            .label("display_attempt_no"),
+        )
+        .where(*base_where)
+        .subquery()
     )
-    best_total_score = (
-        db.scalar(select(func.max(Challenge.total_score)).where(*base_where))
-        or 0.0
+    total = db.scalar(
+        select(func.count())
+        .select_from(ranked_challenges)
+        .join(Feedback, Feedback.challenge_id == ranked_challenges.c.challenge_id)
+    ) or 0
+    best_total_score = db.scalar(
+        select(func.max(Challenge.total_score)).where(*base_where)
     )
+    best_total_score = best_total_score or 0.0
 
     rows = db.execute(
-        select(Challenge, Feedback)
+        select(Challenge, Feedback, ranked_challenges.c.display_attempt_no)
+        .join(ranked_challenges, ranked_challenges.c.challenge_id == Challenge.id)
         .join(Feedback, Feedback.challenge_id == Challenge.id)
-        .where(*base_where)
-        .order_by(desc(Challenge.attempt_no))
+        .order_by(ranked_challenges.c.display_attempt_no)
         .offset((page - 1) * size)
         .limit(size)
     ).all()
@@ -121,7 +135,7 @@ def list_feedback_history(
     items = [
         {
             "challenge_id": ch.id,
-            "attempt_no": ch.attempt_no,
+            "attempt_no": int(display_attempt_no),
             "practice_date": to_kst(ch.completed_at or ch.created_at),
             "scores": {
                 "pitch": ch.pitch_score or 0.0,
@@ -132,7 +146,7 @@ def list_feedback_history(
             "is_best_challenge": (ch.total_score or 0.0) == best_total_score,
             "audio_storage_key": ch.audio_storage_key,
         }
-        for (ch, fb) in rows
+        for (ch, fb, display_attempt_no) in rows
     ]
     return items, int(total)
 
@@ -166,5 +180,4 @@ def get_score_series(
         }
         for idx, ch in enumerate(rows, start=1)
     ]
-
 

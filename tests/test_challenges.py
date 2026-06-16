@@ -101,7 +101,7 @@ def test_create_challenge_completes_via_background(
     stored = db_session.get(Challenge, challenge_id)
     assert stored is not None
     assert stored.status == ChallengeStatus.COMPLETED
-    assert stored.audio_storage_key is None  # 분석 후 즉시 파기
+    assert stored.audio_storage_key is not None  # history playback용으로 유지
     assert stored.pitch_score is not None
     assert stored.total_score is not None
 

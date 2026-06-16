@@ -16,8 +16,10 @@ def _make_completed_challenge(
     total: float,
     is_mastered: bool = False,
     completed_at: datetime | None = None,
+    challenge_id: int | None = None,
 ) -> Challenge:
     ch = Challenge(
+        id=challenge_id,
         user_id=user_id,
         song_id=song_id,
         attempt_no=attempt_no,
@@ -264,7 +266,7 @@ def test_feedback_history_empty(client, seeded_songs, auth_headers):
     assert res.json()["items"] == []
 
 
-def test_feedback_history_returns_attempt_desc(
+def test_feedback_history_returns_global_attempt_numbers_ascending(
     client, seeded_songs, auth_user, auth_headers, db_session
 ):
     song = seeded_songs[0]
@@ -281,8 +283,8 @@ def test_feedback_history_returns_attempt_desc(
         f"/api/v1/history/songs/{song.id}/feedbacks", headers=auth_headers
     ).json()
     attempt_nos = [item["attempt_no"] for item in body["items"]]
-    assert attempt_nos == [3, 2, 1]
-    practice_date = body["items"][0]["practice_date"]
+    assert attempt_nos == [1, 2, 3]
+    practice_date = body["items"][2]["practice_date"]
     assert isinstance(practice_date, str)
     parsed_practice_date = datetime.fromisoformat(
         practice_date.replace("Z", "+00:00")
@@ -291,11 +293,58 @@ def test_feedback_history_returns_attempt_desc(
         base_completed_at + timedelta(days=3)
     ).astimezone(timezone(timedelta(hours=9)))
     assert parsed_practice_date.utcoffset() == timedelta(hours=9)
-    assert body["items"][0]["scores"]["total"] == 85.0
+    assert body["items"][2]["scores"]["total"] == 85.0
     assert "overall" not in body["items"][0]["scores"]
-    assert body["items"][0]["isBestChallenge"] is True
+    assert body["items"][2]["isBestChallenge"] is True
     assert "summary" not in body["items"][0]
     assert "completed_at" not in body["items"][0]
+
+
+def test_feedback_history_attempt_numbers_match_scores_for_sparse_challenge_ids(
+    client, seeded_songs, auth_user, auth_headers, db_session
+):
+    song = seeded_songs[0]
+    base_completed_at = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+    for idx, challenge_id in enumerate([128, 130, 135], start=1):
+        _make_completed_challenge(
+            db_session,
+            user_id=auth_user.id,
+            song_id=song.id,
+            attempt_no=100 + idx,
+            total=60.0 + idx * 10,
+            completed_at=base_completed_at + timedelta(days=idx),
+            challenge_id=challenge_id,
+        )
+    db_session.commit()
+
+    feedback_body = client.get(
+        f"/api/v1/history/songs/{song.id}/feedbacks",
+        headers=auth_headers,
+    ).json()
+    score_body = client.get(
+        f"/api/v1/history/songs/{song.id}/scores",
+        headers=auth_headers,
+    ).json()
+
+    assert [item["challenge_id"] for item in feedback_body["items"]] == [
+        128,
+        130,
+        135,
+    ]
+    assert [item["attempt_no"] for item in feedback_body["items"]] == [1, 2, 3]
+    assert [
+        (item["attempt_no"], item["practice_date"], item["scores"]["total"])
+        for item in feedback_body["items"]
+    ] == [
+        (item["attempt_no"], item["practice_date"], item["total"])
+        for item in score_body["items"]
+    ]
+
+    page_body = client.get(
+        f"/api/v1/history/songs/{song.id}/feedbacks?page=2&size=1",
+        headers=auth_headers,
+    ).json()
+    assert [item["attempt_no"] for item in page_body["items"]] == [2]
 
 
 def test_feedback_history_excludes_processing(

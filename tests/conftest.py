@@ -68,7 +68,9 @@ def client(engine, monkeypatch) -> Generator[TestClient, None, None]:
 def _isolated_storage(monkeypatch, tmp_path):
     """음원 파일은 테스트별 tmp_path에 격리 저장. 호스트 ./storage 오염 방지."""
     settings = get_settings()
+    monkeypatch.setattr(settings, "storage_mode", "local")
     monkeypatch.setattr(settings, "local_storage_dir", str(tmp_path))
+    monkeypatch.setattr(settings, "s3_upload_bucket", "")
 
 
 @pytest.fixture
